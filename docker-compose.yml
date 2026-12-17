@@ -1,0 +1,36 @@
+# Production stack for a free VPS (Oracle Cloud Always Free / any Docker host).
+# Usage: cp .env.example .env  (set a long ADMIN_TOKEN)  ->  docker compose up -d --build
+services:
+  app:
+    build: .
+    container_name: saudi-vat-advisor
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      TRUST_PROXY: "1"
+      VAT_DATA_DIR: /data
+    volumes:
+      - ./data:/data
+    # only reachable via Caddy (or directly from the host on 127.0.0.1:3000)
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: saudi-vat-caddy
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
