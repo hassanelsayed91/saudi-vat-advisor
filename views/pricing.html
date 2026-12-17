@@ -1,0 +1,71 @@
+<section class="hero pricing-hero">
+  <div class="wrap">
+    <div class="hero-icon"><img src="/assets/logo.svg" alt="" width="44" height="44"></div>
+    <h1>الباقات <span class="grad-text">والاشتراك</span></h1>
+    <p>الفترة الأولى مجانية لمدة 90 يوماً من إنشاء الحساب — كل الأدوات بدون بطاقة ائتمان. بعدها يمكنك الاستمرار على الباقة الأساسية المجانية المحدودة أو الترقية لباقة مدفوعة، والدفع السنوي أرخص شهرياً.</p>
+    <div class="row">
+      <span class="badge b-ok">90 يوماً مجانية</span>
+      <span class="badge b-info">بدون بطاقة ائتمان</span>
+      <span class="badge b-info">إلغاء في أي وقت</span>
+    </div>
+  </div>
+</section>
+
+<main class="wrap pricing-page">
+  <div id="planStatusBox"></div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="row" style="justify-content:space-between;margin-top:0;align-items:flex-end">
+      <div>
+        <h2 style="margin:0">اختر الباقة المناسبة</h2>
+        <p class="sub" style="margin:2px 0 0">الأسعار بالريال السعودي — تُحسب الحدود الشهرية لكل حساب.</p>
+      </div>
+      <div class="seg" id="billingToggle" role="group" aria-label="دورة الفوترة">
+        <button type="button" data-bill="monthly" class="on">شهري</button>
+        <button type="button" data-bill="yearly">سنوي (وفّر أكثر)</button>
+      </div>
+    </div>
+    <div class="grid3" id="plansGrid" style="margin-top:14px"></div>
+    <div class="note">الدفع السنوي يعادل خصم شهرين تقريباً مقارنة بالدفع الشهري. الأسعار المعروضة لا تشمل ضريبة القيمة المضافة إن انطبقت.</div>
+  </div>
+
+  <div class="grid2" style="margin-top:14px">
+    <div class="card" id="redeemBox">
+      <h3>تفعيل كود اشتراك</h3>
+      <p class="sub">لديك كود من الإدارة أو من الموزّع؟ الصقه هنا لتفعيل باقتك فوراً — يتطلب تسجيل الدخول.</p>
+      <label for="redeemCode">كود التفعيل</label>
+      <input id="redeemCode" placeholder="VAT-XXXXXXXX" style="text-transform:uppercase" autocomplete="off">
+      <div class="row"><button class="btn btn-primary" id="redeemBtn" type="button">تفعيل الكود</button></div>
+      <div class="note">بوابة الدفع الإلكتروني (بطاقات/Apple Pay عبر بوابة سعودية) ستُربط قريباً — حتى ذلك الحين التفعيل متاح عبر الأكواد، والحساب الجديد يحصل على 90 يوماً مجانية تلقائياً.</div>
+    </div>
+    <div class="card">
+      <h3>ماذا يحدث بعد انتهاء الفترة المجانية؟</h3>
+      <ul>
+        <li><b>تلقائياً:</b> ينتقل حسابك إلى الباقة الأساسية المجانية المحدودة — لا يتوقف وصولك لبياناتك المحفوظة.</li>
+        <li><b>للترقية:</b> فعّل كود اشتراك Pro أو Business لترفع حدود الشركات والتدقيق والخطابات والإقرارات فوراً.</li>
+        <li><b>بياناتك ملكك:</b> يمكنك تصدير نسخة كاملة من بياناتك أو حذف الحساب نهائياً في أي وقت من صفحة «حسابي».</li>
+      </ul>
+      <div class="row"><a class="btn" href="/app/account">إدارة حسابي</a><a class="btn" href="/app/profile">تجربة الأدوات كزائر</a></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>أسئلة شائعة عن الاشتراك</h3>
+    <details class="faq"><summary>هل أحتاج بطاقة ائتمان للتجربة المجانية؟</summary><p>لا. أنشئ حساباً في أقل من دقيقة وتحصل تلقائياً على 90 يوماً كاملة الأدوات، ثم يمكنك الاستمرار على الباقة الأساسية المجانية أو الترقية.</p></details>
+    <details class="faq"><summary>كيف أفعّل الاشتراك حالياً قبل ربط بوابة الدفع؟</summary><p>عبر كود التفعيل: سجّل الدخول ثم الصق الكود في خانة «تفعيل كود اشتراك» أعلاه. عند ربط بوابة الدفع الإلكتروني سيظهر زر الشراء المباشر تلقائياً.</p></details>
+    <details class="faq"><summary>ما الفرق بين الباقات؟</summary><p>الباقة الأساسية المجانية تسمح بشركة واحدة وحدود شهرية محدودة. Pro تناسب المنشآت النشطة (حتى 3 شركات وحدود أعلى)، وBusiness للشركات الكبيرة والمكاتب المحاسبية (شركات غير محدودة وحدود موسّعة). راجع جدول الحدود على كل بطاقة.</p></details>
+    <details class="faq"><summary>هل يمكنني استخدام الأدوات بدون حساب؟</summary><p>نعم، جميع الحاسبات والأدوات تعمل محلياً في متصفحك كزائر وتُحفظ بياناتك على جهازك فقط. الحساب يضيف الحفظ السحابي والمزامنة بين الأجهزة وإدارة الشركات والفريق.</p></details>
+    <details class="faq"><summary>أين أجد الأسئلة الضريبية الشائعة؟</summary><p>في صفحة <a href="/app/guide">الأدلة والغرامات</a> تجد حاسبة موعد الاستحقاق وجدول الغرامات والمعاملات الضريبية الأساسية والأسئلة المتكررة.</p></details>
+  </div>
+
+  <div class="card cta-band" style="margin-top:14px">
+    <div>
+      <h2>ابدأ فترتك المجانية الآن</h2>
+      <p>90 يوماً كاملة الأدوات — بدون بطاقة ائتمان، ويمكنك الترقية أو تفعيل كود في أي وقت.</p>
+    </div>
+    <div class="row" style="margin-top:0">
+      <a class="btn" href="/register">إنشاء حساب مجاني</a>
+      <a class="btn btn-outline" href="/app/guide">تصفّح الدليل</a>
+    </div>
+  </div>
+</main>

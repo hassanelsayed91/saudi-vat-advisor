@@ -1,0 +1,25 @@
+<section class="panel active" id="panel-rcm">
+  <div class="grid2">
+    <div class="card">
+      <h2>الاحتساب العكسي (Reverse Charge)</h2>
+      <p class="sub">عند استيراد خدمات من مورد غير مقيم في المملكة: تحسب المنشأة المستوردة الضريبة (15%) وتثبتها في خانات المبيعات والمشتريات بالإقرار.</p>
+      <label>قيمة الخدمة المستوردة قبل الضريبة (ريال)</label><input id="rcmValue" type="number" min="0" step="0.01" placeholder="0.00">
+      <label>نسبة الخضوع للخصم — نشاط خاضع بالكامل 100%، مختلط أقل</label>
+      <input id="rcmRatio" type="number" min="0" max="100" step="0.01" value="100">
+      <div class="row"><button class="btn btn-primary" id="rcmBtn">احسب الاحتساب العكسي</button></div>
+      <div id="rcmOut"></div>
+    </div>
+
+    <div class="card">
+      <h2>الخصم النسبي (الأنشطة المختلطة) + نفقات غير قابلة للخصم</h2>
+      <p class="sub">للمنشآت التي تمارس أنشطة خاضعة ومعفاة: ضريبة المدخلات القابلة للخصم = ضريبة المدخلات العامة × نسبة الخضوع.</p>
+      <label>مبيعات خاضعة (15% + 0%) خلال الفترة (ريال)</label><input id="prTaxable" type="number" min="0" step="0.01" placeholder="0">
+      <label>مبيعات معفاة خلال الفترة (ريال)</label><input id="prExempt" type="number" min="0" step="0.01" placeholder="0">
+      <label>ضريبة مدخلات على مصروفات عامة مشتركة (ريال)</label><input id="prInput" type="number" min="0" step="0.01" placeholder="0">
+      <label>ضريبة مدخلات على نفقات غير قابلة للخصم نظاماً (ترفيه / ضيافة / سيارات مقيدة) (ريال)</label><input id="prBlocked" type="number" min="0" step="0.01" placeholder="0">
+      <div class="row"><button class="btn btn-primary" id="prBtn">احسب الخصم النسبي</button></div>
+      <div id="prOut"></div>
+      <div class="note">معادلة النسبة: <span class="num">نسبة الخضوع = المبيعات الخاضعة ÷ (الخاضعة + المعفاة)</span> — تُطبق على المصروفات العامة فقط؛ ضريبة المدخلات المرتبطة مباشرة بنشاط خاضع تُخصم كاملة، والمرتبطة بمعفى لا تُخصم إطلاقاً. تُسوَّى النسبة نهائياً بنهاية السنة.</div>
+    </div>
+  </div>
+</section>

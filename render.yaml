@@ -1,0 +1,26 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Create a new Blueprint from this repository; Render provisions the service,
+# a persistent disk mounted at /data and a generated ADMIN_TOKEN.
+services:
+  - type: web
+    name: saudi-vat-advisor
+    runtime: node
+    plan: starter            # free instances have an ephemeral disk — use a paid plan for real data
+    buildCommand: npm run check
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: TRIAL_DAYS
+        value: "90"
+      - key: VAT_DATA_DIR
+        value: /data
+      - key: ADMIN_TOKEN
+        generateValue: true   # read it from the Render dashboard → Environment
+    disk:
+      name: vat-data
+      mountPath: /data
+      sizeGB: 1

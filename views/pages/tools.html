@@ -1,0 +1,207 @@
+<section class="panel active" id="panel-tools">
+
+  <div class="card print-doc-card" id="genCard">
+    <h2>مولّد الفواتير وعروض الأسعار والإشعارات</h2>
+    <p class="sub">فاتورة ضريبية (B2B/مبسطة)، إشعار دائن/مدين، أو عرض سعر — بضريبة محسوبة تلقائياً ورمز QR بتقنية ZATCA TLV، جاهزة للطباعة/PDF والحفظ في حسابك.</p>
+    <div class="grid2">
+      <div>
+        <label>نوع المستند</label>
+        <select id="genType">
+          <option value="invoice">فاتورة ضريبية (B2B)</option>
+          <option value="simplified">فاتورة ضريبية مبسطة (B2C)</option>
+          <option value="credit">إشعار دائن (مرتجع)</option>
+          <option value="debit">إشعار مدين</option>
+          <option value="quote">عرض سعر</option>
+        </select>
+        <label>اسم البائع / منشأتك</label><input id="genSeller" placeholder="اسم المنشأة">
+        <label>الرقم الضريبي للبائع (15 رقماً)</label><input id="genSellerVat" maxlength="15" inputmode="numeric" placeholder="3xxxxxxxxxxxxx">
+        <label>الفرع / مركز التكلفة</label><input id="genBranch" placeholder="الفرع الرئيسي">
+        <label>رقم المستند</label><input id="genNo">
+        <div id="genRefRow" style="display:none"><label>مرجع الفاتورة الأصلية (للإشعارات)</label><input id="genRef" placeholder="INV-xxxx"></div>
+      </div>
+      <div>
+        <label>اسم المشتري</label><input id="genBuyer" placeholder="اسم العميل/المشتري">
+        <label>الرقم الضريبي للمشتري (B2B)</label><input id="genBuyerVat" maxlength="15" inputmode="numeric">
+        <label>عنوان المشتري</label><input id="genBuyerAddr">
+        <label>تاريخ الإصدار</label><input id="genDate" type="date">
+        <label>تاريخ الاستحقاق / صلاحية العرض</label><input id="genDue" type="date">
+        <label>حالة المستند</label>
+        <select id="genStatus"><option>مسودة</option><option>مرسلة</option><option>مدفوعة</option><option>ملغاة</option></select>
+      </div>
+    </div>
+    <label>بنود الفاتورة</label>
+    <div id="genItems" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="row">
+      <button class="btn btn-sm" id="genAddItem" type="button">+ إضافة بند</button>
+      <button class="btn btn-sm" id="genSample" type="button">فاتورة مثال</button>
+      <button class="btn btn-sm" id="genToInvoice" type="button">تحويل عرض السعر إلى فاتورة</button>
+    </div>
+    <label>ملاحظات / شروط الدفع</label><input id="genNotes" placeholder="الدفع خلال 30 يوماً — شكراً لتعاملكم">
+    <div class="row">
+      <button class="btn btn-primary" id="genSave">حفظ المستند</button>
+      <button class="btn" id="genPrint">طباعة / حفظ PDF</button>
+    </div>
+    <div id="genPreview" style="margin-top:20px;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--card)"></div>
+  </div>
+
+  <div id="docsAlert" style="margin-top:16px"></div>
+  <div class="card" style="margin-top:16px">
+    <h3>سجل المستندات الصادرة</h3>
+    <p class="sub">تابع الحالات والاستحقاقات — تظهر التنبيهات تلقائياً للمستندات غير المدفوعة المتجاوزة لموعدها.</p>
+    <div id="docsList"></div>
+  </div>
+
+  <div class="grid2" style="margin-top:18px">
+    <div class="card print-doc-card" id="vchPrintCard">
+      <h3>سندات القبض والصرف</h3>
+      <p class="sub">المبلغ يُكتب بالحروف تلقائياً (تفقيط) بالريال والهللة.</p>
+      <label>نوع السند</label><select id="vchType"><option value="in">سند قبض</option><option value="out">سند صرف</option></select>
+      <label>الطرف (المستلم منه / المصروف له)</label><input id="vchParty">
+      <label>المبلغ (ريال)</label><input id="vchAmount" type="number" min="0" step="0.01" placeholder="0.00">
+      <label>التاريخ</label><input id="vchDate" type="date">
+      <label>طريقة الدفع</label><select id="vchMethod"><option>نقدي</option><option>تحويل بنكي</option><option>شبكة</option><option>شيك</option></select>
+      <label>المرجع</label><input id="vchRef" placeholder="VCH-xxxx">
+      <label>البيان / السبب</label><input id="vchDesc">
+      <div class="row"><button class="btn btn-primary" id="vchSave">حفظ السند</button><button class="btn" id="vchPrint">طباعة السند</button></div>
+      <div id="vchPreview" style="margin-top:18px;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--card)"></div>
+    </div>
+
+    <div class="card">
+      <h3>قارئ رمز QR للفاتورة الإلكترونية</h3>
+      <p class="sub">امسح QR فاتورة ZATCA بالكاميرا أو ارفع صورة/ملف PDF — نفك ترميز TLV ونعرض بيانات البائع والرقم الضريبي والإجمالي والضريبة مع فحوص الاتساق.</p>
+      <video id="qrVideo" playsinline style="display:none;width:100%;border-radius:16px;border:1px solid var(--line)"></video>
+      <canvas id="qrCanvas" style="display:none"></canvas>
+      <div class="row">
+        <button class="btn btn-primary" id="qrStart">تشغيل الكاميرا للمسح</button>
+        <button class="btn" id="qrStop">إيقاف</button>
+      </div>
+      <label>أو ارفع صورة QR / فاتورة PDF</label>
+      <input type="file" id="qrFile" accept="image/*,.pdf">
+      <div id="qrOut" style="margin-top:10px"><div class="result" style="margin-top:0">بانتظار المسح أو الرفع.</div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h2>سجل المصروفات وفواتير الموردين</h2>
+    <p class="sub">سجّل مشترياتك ومصروفاتك مصنّفة حسب النوع والفرع/مركز التكلفة والتصنيف، مع تمييز الضريبة القابلة للخصم من المحظورة — ثم انقل القابلة للخصم بنقرة واحدة إلى مشتريات إقرارك.</p>
+    <div id="expAlert"></div>
+    <div class="grid2">
+      <div>
+        <label>التاريخ</label><input id="expDate" type="date">
+        <label>المورد / الطرف</label><input id="expParty">
+        <label>رقم فاتورة المورد</label><input id="expInvoice">
+        <label>البيان</label><input id="expDesc">
+        <label>المبلغ قبل الضريبة (ريال)</label><input id="expNet" type="number" min="0" step="0.01">
+      </div>
+      <div>
+        <label>نسبة الضريبة</label><select id="expRate"><option value="15">15%</option><option value="0">0% / معفاة</option></select>
+        <label>معاملة ضريبة المدخلات</label>
+        <select id="expKind"><option value="deductible">قابلة للخصم (مرتبطة بنشاط خاضع)</option><option value="blocked">غير قابلة للخصم (ترفيه/ضيافة/سيارات مقيدة)</option><option value="exempt">معفاة — لا خصم</option></select>
+        <label>التصنيف</label>
+        <select id="expCat"><option>تشغيلية</option><option>مواد وبضائع</option><option>خدمات</option><option>إيجار ومرافق</option><option>تسويق وإعلان</option><option>سفر وانتقال</option><option>أخرى</option></select>
+        <label>الفرع / مركز التكلفة</label><input id="expBranch" list="expBranchList" placeholder="الفرع الرئيسي"><datalist id="expBranchList"></datalist>
+        <label>الحالة + تاريخ الاستحقاق</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <select id="expStatus"><option>غير مدفوعة</option><option>مدفوعة</option></select>
+          <input id="expDue" type="date">
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary" id="expAdd">إضافة المصروف</button>
+      <button class="btn" id="expFillReturn">إضافة القابل للخصم إلى مشتريات الإقرار</button>
+      <button class="btn" id="expCsv">تصدير CSV</button>
+      <button class="btn btn-danger" id="expClear">مسح السجل</button>
+    </div>
+    <div id="expTotals" style="margin-top:16px"></div>
+    <label>تصفية حسب الفرع/مركز التكلفة</label><select id="expBranchFilter"><option value="">كل الفروع/مراكز التكلفة</option></select>
+    <div id="expList" style="margin-top:10px"></div>
+    <div class="grid2" style="margin-top:8px"><div id="expCatReport"></div><div></div></div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3>مطابقة بنكية مبسطة</h3>
+    <p class="sub">ارفع كشف البنك (Excel/CSV) وسيُطابَق تلقائياً مع مصروفاتك ومستنداتك المسجلة بالمبلغ (±1 ريال) وتقارب التاريخ (≤10 أيام) — مع إظهار غير المطابق من الجانبين.</p>
+    <div class="row"><button class="btn btn-primary" id="recRun">رفع كشف البنك والمطابقة</button></div>
+    <input type="file" id="recFile" accept=".xlsx,.xls,.csv" style="margin-top:10px">
+    <div id="recOut" style="margin-top:12px"><div class="result" style="margin-top:0">بانتظار كشف البنك.</div></div>
+  </div>
+
+  <h2 style="margin:28px 0 4px;color:var(--ink);font-family:'Amiri',serif">حاسبات مجانية سريعة</h2>
+  <p class="sub" style="color:var(--muted)">تعمل فوراً وبدون تسجيل — مثل أدوات المواقع المحاسبية.</p>
+  <div class="grid3">
+    <div class="card">
+      <h3>حاسبة النسبة والخصم والهامش</h3>
+      <label>المبلغ</label><input id="pctBase" type="number" step="any" placeholder="1000">
+      <label>النسبة %</label><input id="pctVal" type="number" step="any" placeholder="15">
+      <table>
+        <tr><td>النسبة من المبلغ</td><td class="num" id="pctOutPart">—</td></tr>
+        <tr><td>زيادة بالنسبة</td><td class="num" id="pctOutInc">—</td></tr>
+        <tr><td>نقص بالنسبة</td><td class="num" id="pctOutDec">—</td></tr>
+      </table>
+      <label>سعر البيع</label><input id="pctPrice" type="number" step="any">
+      <label>التكلفة</label><input id="pctCost" type="number" step="any">
+      <table><tr><td>هامش الربح</td><td class="num" id="pctMarginOut">—</td></tr></table>
+      <hr style="border-color:var(--line)">
+      <h3>حاسبة الخصم</h3>
+      <label>السعر قبل الخصم</label><input id="dscPrice" type="number" step="any">
+      <label>نسبة الخصم %</label><input id="dscPct" type="number" step="any">
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="dscVat"><span>إظهار السعر شاملاً ضريبة 15% بعد الخصم</span></label>
+      <div id="dscOut"></div>
+    </div>
+
+    <div class="card">
+      <h3>حاسبة الزكاة</h3>
+      <label>المبلغ الخاضع للزكاة (ريال)</label><input id="zkAmount" type="number" min="0" step="any" placeholder="100000">
+      <label>سعر غرام الذهب الحالي (لحساب النصاب — اختياري)</label><input id="zkGold" type="number" min="0" step="any" placeholder="مثال: 380">
+      <label>طريقة المعدل</label>
+      <select id="zkRate"><option value="2.5">2.5% (ربع العشر)</option><option value="2.578">2.578% (معدلة بالحول الهجري/الميلادي)</option></select>
+      <div id="zkOut"></div>
+      <hr style="border-color:var(--line)">
+      <h3>حاسبة التأمينات الاجتماعية GOSI</h3>
+      <label>جنسية الموظف</label><select id="gosiNat"><option value="saudi">سعودي</option><option value="expat">مقيم (غير سعودي)</option></select>
+      <label>النظام</label>
+      <select id="gosiSys">
+        <option value="old">القائم — مسجل قبل يوليو 2024</option>
+        <option value="n2025">المستجد — يوليو 2025</option>
+        <option value="n2026" selected>المستجد — يوليو 2026 (الحالي)</option>
+        <option value="n2027">المستجد — يوليو 2027</option>
+        <option value="n2028">المستجد — يوليو 2028</option>
+      </select>
+      <label>الراتب الأساسي</label><input id="gosiBasic" type="number" min="0" step="any">
+      <label>بدل السكن</label><input id="gosiHouse" type="number" min="0" step="any">
+      <div id="gosiOut"></div>
+      <div class="help">الأجر الخاضع = الأساسي + السكن فقط، بحد أعلى 45,000 ريال. المقيم: أخطار مهنية 2% على صاحب العمل فقط.</div>
+    </div>
+
+    <div class="card">
+      <h3>حاسبة مكافأة نهاية الخدمة</h3>
+      <label>تاريخ بداية الخدمة</label><input id="eosStart" type="date">
+      <label>تاريخ نهاية الخدمة</label><input id="eosEnd" type="date">
+      <label>آخر أجر شامل (ريال)</label><input id="eosSalary" type="number" min="0" step="any">
+      <label>سبب الانتهاء</label>
+      <select id="eosReason">
+        <option value="employer">إنهاء من صاحب العمل / وفاة / إصابة عمل</option>
+        <option value="resign">استقالة</option>
+      </select>
+      <div id="eosOut"></div>
+      <hr style="border-color:var(--line)">
+      <h3>حاسبة غرامات ZATCA</h3>
+      <label>نوع المخالفة</label>
+      <select id="penType">
+        <option value="latePayment">السداد المتأخر للضريبة (5% شهرياً)</option>
+        <option value="lateReg">التسجيل المتأخر (ثابتة 10,000)</option>
+        <option value="lateFiling">تقديم الإقرار متأخراً (5%–25%)</option>
+        <option value="wrongReturn">إقرار غير صحيح — فرق ضريبة (50%)</option>
+        <option value="evasion">التهرب الضريبي (تقديرية)</option>
+        <option value="records">عدم حفظ السجلات (حتى 50,000)</option>
+        <option value="einvoice">مخالفات الفوترة الإلكترونية (فاتورة)</option>
+      </select>
+      <label>مبلغ الضريبة / الفرق (ريال)</label><input id="penTax" type="number" min="0" step="any">
+      <label>عدد أشهر التأخير (للسداد)</label><input id="penMonths" type="number" min="0" step="1" value="1">
+      <label>قيمة السلع/الخدمات (للتهرب — اختياري)</label><input id="penGoods" type="number" min="0" step="any">
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="penRepeat"><span>مخالفة متكررة خلال 3 سنوات (قد تصل للضعف كحد محتمل)</span></label>
+      <div id="penOut"></div>
+    </div>
+  </div>
+</section>

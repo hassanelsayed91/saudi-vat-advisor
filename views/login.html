@@ -1,0 +1,23 @@
+<main class="wrap auth-wrap">
+  <div class="card auth-card">
+    <div class="auth-head">
+      <img src="/assets/logo.svg" alt="" width="48" height="48">
+      <div>
+        <h1>تسجيل الدخول</h1>
+        <p class="sub" style="margin:2px 0 0">مرحباً بعودتك — ادخل إلى شركاتك وإقراراتك وفريقك من أي جهاز.</p>
+      </div>
+    </div>
+    <form id="authLoginForm" method="post" action="/login">
+      <label for="loginEmail">البريد الإلكتروني</label>
+      <input id="loginEmail" name="email" type="email" required autocomplete="username" placeholder="you@company.sa">
+      <label for="loginPass">كلمة المرور</label>
+      <input id="loginPass" name="password" type="password" required autocomplete="current-password" placeholder="••••••••">
+      <div class="row">
+        <button class="btn btn-primary" type="submit">دخول</button>
+        <a class="btn" href="/register">إنشاء حساب مجاني</a>
+      </div>
+    </form>
+    <div id="authMsg"></div>
+    <div class="note">ليس لديك حساب؟ <a href="/register">أنشئ حساباً مجانياً</a> واحصل على 90 يوماً كاملة الأدوات. أو <a href="/app/profile">تابع كزائر</a> لتجربة الأدوات بدون حساب.</div>
+  </div>
+</main>

@@ -1,0 +1,178 @@
+<section class="panel active" id="panel-import">
+  <div class="imp-head">
+    <span class="stepnum">1</span>
+    <div class="imp-head-text">
+      <h2>استيراد ملفات برنامج المحاسبة إلى الإقرار الضريبي</h2>
+      <p class="sub">ارفع تقرير الفواتير (Excel / CSV / PDF) من برنامجك المحاسبي ليصنّف النظام كل صف في خانة إقرار ZATCA الصحيحة — الملف يُقرأ داخل متصفحك فقط ولا يغادر جهازك.</p>
+    </div>
+    <span class="badge b-info">الملف لا يُرفع لأي خادم</span>
+  </div>
+
+  <!-- Stepper -->
+  <div class="imp-stepper-card">
+    <div class="imp-stepper" id="impStepper">
+      <button type="button" class="imp-step active" id="impStep1" data-target="1"><span class="imp-stepnum">1</span><span><b>اختر البرنامج والقالب</b><small>الدليل وقالب الملف</small></span></button>
+      <button type="button" class="imp-step" id="impStep2" data-target="2"><span class="imp-stepnum">2</span><span><b>حمّل ملف التقرير</b><small>Excel / CSV / PDF</small></span></button>
+      <button type="button" class="imp-step" id="impStep3" data-target="3"><span class="imp-stepnum">3</span><span><b>طابِق الأعمدة وراجع المعاينة</b><small>التصنيف التلقائي</small></span></button>
+      <button type="button" class="imp-step" id="impStep4" data-target="4"><span class="imp-stepnum">4</span><span><b>راجع تقرير الجودة</b><small>الأرقام قبل التعبئة</small></span></button>
+      <button type="button" class="imp-step" id="impStep5" data-target="5"><span class="imp-stepnum">5</span><span><b>أنقل الأرقام إلى الإقرار</b><small>صفحة الإقرار الضريبي</small></span></button>
+    </div>
+    <p class="imp-stepper-hint">يمكنك الرجوع لأي خطوة سابقة لتعديل المطابقة أو الفلاتر قبل التعبئة النهائية.</p>
+  </div>
+
+  <!-- Pane 1: program + template -->
+  <div class="card imp-card" id="impPane1">
+    <h3><span class="stepnum">1</span> اختر البرنامج والقالب</h3>
+    <div class="imp-format-row">
+      <span class="imp-format best"><b>الأفضل:</b> Excel (.xlsx) على مستوى الفاتورة</span>
+      <span class="imp-format ok">CSV من البرنامج</span>
+      <span class="imp-format low">PDF — أقل دقة ويحتاج مراجعة</span>
+      <span class="imp-format low">صور (JPG/PNG) غير مدعومة</span>
+    </div>
+    <label for="impProgram">برنامجك المحاسبي</label>
+    <select id="impProgram">
+      <option value="generic">أي برنامج آخر / غير مدرج</option>
+      <option value="qoyood">قيود (Qoyood)</option>
+      <option value="razan">رزم (Razan)</option>
+      <option value="daftra">دفترة (Daftra)</option>
+      <option value="wafeq">وافِق (Wafeq)</option>
+      <option value="zoho">Zoho Books</option>
+      <option value="quickbooks">QuickBooks Online</option>
+      <option value="xero">Xero</option>
+      <option value="excel">ملف Excel يدوي / القالب الجاهز</option>
+    </select>
+    <div class="help">أسماء القوائم قد تختلف بين الإصدارات — الأهم هو محتوى التقرير: تقرير مفصّل على مستوى الفاتورة عن نفس الفترة الضريبية.</div>
+    <p class="imp-guide-title">خطوات التصدير — <span id="impGuideName"></span></p>
+    <ol id="impGuideSteps" class="imp-guide-steps"></ol>
+    <div class="row">
+      <button class="btn btn-primary" id="impTemplateBtn" type="button">تنزيل قالب Excel الجاهز</button>
+      <button class="btn" id="impSampleBtn" type="button">تجربة بملف مثال (بدون ملف حقيقي)</button>
+    </div>
+    <div class="note">القالب ورقتان (مبيعات / مشتريات) بصفوف مثال — احذف الأمثلة واملأ بيانات فترتك.</div>
+  </div>
+
+  <!-- Pane 2: upload -->
+  <div class="card imp-card" id="impPane2">
+    <h3><span class="stepnum">2</span> حمّل ملف التقرير</h3>
+    <p class="sub">Excel بصيغ .xlsx / .xls / .csv — وPDF عند غياب Excel. صف واحد لكل فاتورة، صف عناوين في الأعلى، وبلا إجماليات داخل الصفوف.</p>
+    <div class="imp-upload-grid">
+      <div class="imp-panel">
+        <div class="dropzone imp-drop" id="impDrop" role="button" tabindex="0" aria-label="اسحب الملف هنا أو اضغط للاختيار">
+          <div class="imp-drop-icon">⇪</div>
+          <b id="impDropTitle">اسحب الملف هنا أو اضغط للاختيار</b>
+          <div class="imp-drop-formats"><span>.xlsx</span><span>.xls</span><span>.csv</span><span>.pdf</span></div>
+          <div class="help">يُقرأ الملف داخل متصفحك فقط ولا يُرفع لأي خادم</div>
+        </div>
+        <input type="file" id="impFile" accept=".xlsx,.xls,.csv,.pdf" class="sr-only" aria-label="اختر ملف التقرير">
+        <div id="impFileInfo" class="imp-fileinfo"></div>
+        <div id="impFileName" class="help"></div>
+        <label for="impSheet">الورقة المطلوب معالجتها (Excel متعدد الأوراق)</label>
+        <select id="impSheet"><option value="-1">ارفع ملفاً أولاً</option></select>
+        <label for="impSide">نوع سجلات الملف إن لم يكن واضحاً من الأعمدة</label>
+        <select id="impSide">
+          <option value="mixed">مختلط — يُحدد من عمود نوع العملية / اسم الورقة</option>
+          <option value="sale">كل السجلات مبيعات</option>
+          <option value="purchase">كل السجلات مشتريات</option>
+        </select>
+      </div>
+      <div class="imp-panel">
+        <h3>الأعمدة المطلوبة في الملف</h3>
+        <ul class="imp-req-list">
+          <li><span class="badge b-bad">نعم *</span><span><b>المبلغ قبل الضريبة</b><small>أو الإجمالي الشامل — أحدهما يكفي لبدء الاستيراد</small></span></li>
+          <li><span class="badge b-warn">مهم جداً</span><span><b>التاريخ + نوع العملية (بيع/شراء)</b><small>يحدّد خانة المبيعات/المشتريات؛ وإن كان الملف مختلطاً بورقة واحدة فعمود النوع إلزامي</small></span></li>
+          <li><span class="badge b-warn">موصى به</span><span><b>نسبة الضريبة %</b><small>15 أو 0 — وبدونها تُستنتج من قيمة الضريبة أو تُفترض 15%</small></span></li>
+          <li><span class="badge b-info">اختياري</span><span><b>قيمة الضريبة + الإجمالي الشامل</b><small>تُستخدم للتحقق واستنتاج المبلغ الناقص</small></span></li>
+          <li><span class="badge b-info">اختياري</span><span><b>رقم الفاتورة + الطرف + الرقم الضريبي</b><small>للمراجعة والتدقيق لا للحساب — الرقم الضريبي 15 رقماً</small></span></li>
+          <li><span class="badge b-info">عند الحاجة</span><span><b>وصف يوضح الحالة الخاصة</b><small>اكتب: تصدير / معفاة / استيراد بضائع / استيراد خدمات / مرتجع ليصنّفها النظام تلقائياً</small></span></li>
+        </ul>
+        <details class="imp-adv">
+          <summary>خيارات متقدمة (تصحيح الاستيراد)</summary>
+          <div class="imp-dates">
+            <label for="impDateFrom">نطاق التواريخ المراد استيرادها (اختياري)</label>
+            <div class="row" style="gap:6px;margin-top:0">
+              <input type="date" id="impDateFrom">
+              <input type="date" id="impDateTo">
+            </div>
+            <div class="help">يُستبعد أي صف خارج النطاق. يُستخدم عمود التاريخ المطابق فقط؛ اتركه فارغاً لاستيراد الكل.</div>
+          </div>
+          <div class="row">
+            <button class="btn btn-danger btn-sm" id="impClearFile" type="button">إلغاء واختيار ملف آخر</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pane 3: mapping + preview -->
+  <div class="card imp-card hidden" id="impPane3">
+    <h3><span class="stepnum">3</span> مطابقة الأعمدة والمعاينة</h3>
+    <p class="sub">اقترح النظام الأعمدة تلقائياً من عناوين ملفك — صحّح أي اختيار وستُعاد إعادة الحساب فوراً. الصف الأخضر هو صف العناوين المكتشف.</p>
+    <div class="imp-map-grid">
+      <div class="imp-map-pane">
+        <div class="imp-pane-title"><span><b>حقل الإقرار</b></span><span class="badge b-ok">يُقترح تلقائياً — راجعه</span></div>
+        <table class="imp-map-table">
+          <thead><tr><th>حقل الإقرار</th><th>العمود المقابل في ملفك</th></tr></thead>
+          <tbody id="impMapBody"></tbody>
+        </table>
+        <div class="imp-subnote">المبلغ (قبل الضريبة أو الشامل) هو الحقل الوحيد المؤثر في الحساب؛ بقية الحقول تساعد في التصنيف والمراجعة.</div>
+      </div>
+      <div class="imp-preview-pane">
+        <div class="imp-pane-title"><span><b>معاينة ملفك (أول الصفوف)</b></span><span id="impSheetChip" class="badge b-info"></span></div>
+        <div id="impPreview" class="imp-preview"><div class="imp-empty"><b>لا معاينة بعد</b><span>ارفع ملفاً لتظهر أول الصفوف هنا.</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pane 4: quality report -->
+  <div class="card imp-card hidden print-this" id="impPane4">
+    <h3><span class="stepnum">4</span> تقرير جودة الاستيراد والأرقام</h3>
+    <p class="sub">راجع التنبيهات والأرقام قبل النقل إلى الإقرار. عند وجود تنبيهات جوهرية عدّل المطابقة في الخطوة 3 وستتحدث هذه الأرقام فوراً.</p>
+    <div class="imp-quality">
+      <div class="imp-ring good" id="impQualityRing" style="--p:0"><b id="impQualityScore">—</b></div>
+      <div class="imp-q-body">
+        <div class="imp-q-title"><span id="impQualityTitle">تقرير الجودة</span></div>
+        <div class="imp-q-bar" id="impQualityBar"><span style="width:0%"></span></div>
+        <p id="impQualityText" class="sub" style="margin:0">ارفع ملفاً لعرض دقة التصنيف المتوقعة.</p>
+        <div class="imp-mini">
+          <div class="good"><b id="qProcessed">0</b><span>سجلات صُنّفت</span></div>
+          <div class="warn"><b id="qSkipped">0</b><span>صفوف متخطاة (بلا مبلغ)</span></div>
+          <div class="bad"><b id="qUnknown">0</b><span>نوع غير محدّد</span></div>
+          <div class="bad"><b id="qIssues">0</b><span>تنبيهات مراجعة</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="imp-kpis">
+      <div class="imp-kpi main" id="kpiNetBox"><span>صافي الضريبة المتوقع</span><b id="kpiNetVat">—</b><small>المبيعات ناقص المشتريات</small></div>
+      <div class="imp-kpi"><span>ضريبة المبيعات (مخرجات)</span><b id="kpiSalesVat">—</b><small>خانات المبيعات الخاضعة والاحتساب العكسي</small></div>
+      <div class="imp-kpi"><span>ضريبة المشتريات (مدخلات)</span><b id="kpiInputVat">—</b><small>خانات المشتريات الخاضعة والاحتساب العكسي</small></div>
+    </div>
+    <p class="imp-section-title">تفاصيل خانات الإقرار <span class="badge b-info">راجع قبل التعبئة</span></p>
+    <table id="impQualityTable">
+      <thead><tr><th>خانة الإقرار</th><th>القيمة قبل الضريبة (ريال)</th><th>النسبة</th><th>الضريبة (ريال)</th><th>عدد السجلات</th></tr></thead>
+      <tbody id="impQualityRows"></tbody>
+    </table>
+    <div id="impIssuesList" class="imp-issues"></div>
+    <div id="impDetailsBox"></div>
+    <div id="impOut" class="hidden"></div>
+    <div class="imp-ack" id="impAckBox" style="display:none">
+      <input type="checkbox" id="impAckConfirm">
+      <label for="impAckConfirm">أكّدت مراجعة الأرقام مقارنة بكشوف البرنامج المحاسبي قبل النقل إلى الإقرار.</label>
+    </div>
+  </div>
+
+  <!-- Pane 5: fill -->
+  <div class="card imp-card hidden" id="impPane5">
+    <h3><span class="stepnum">5</span> أنقل الأرقام إلى الإقرار</h3>
+    <p class="sub">بعد تأكيد المراجعة، تُعبّأ الخانات في صفحة الإقرار الضريبي فوراً. راجع الأرقام مرة أخيرة هناك قبل الإرسال للهيئة.</p>
+    <div class="row imp-actions">
+      <button class="btn btn-primary" id="impFillBtn" type="button">تعبئة الإقرار الضريبي بهذه الأرقام ←</button>
+      <button class="btn" id="impPrintBtn" type="button">طباعة الملخص</button>
+      <button class="btn" id="impRestartBtn" type="button">بدء استيراد جديد</button>
+    </div>
+    <div class="note">راجع الأرقام مع كشوف برنامجك المحاسبي قبل الإرسال للهيئة — الاستيراد عبر الاحتساب العكسي يظهر في جانبي المبيعات والمشتريات فيصفر أثره عند الخضوع الكامل.</div>
+    <div class="imp-tips">
+      <div><b>تصنيف خاطئ؟</b><span>ارجع للخطوة 3 وعدّل مطابقة الأعمدة أو نوع السجلات — تُعاد الحسابات تلقائياً.</span></div>
+      <div><b>ملف PDF؟</b><span>القراءة النصية أقل موثوقية من Excel — قارن المعاينة بالأرقام قبل التعبئة.</span></div>
+    </div>
+  </div>
+</section>

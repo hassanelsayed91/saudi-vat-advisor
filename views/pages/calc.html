@@ -1,0 +1,27 @@
+<section class="panel active" id="panel-calc">
+  <div class="grid2">
+    <div class="card">
+      <h2>حاسبة ضريبة القيمة المضافة</h2>
+      <p class="sub">احسب الضريبة على أي عملية: سعر قبل الضريبة، أو استخراج الضريبة من مبلغ شامل (القسمة على 1.15).</p>
+      <label>طريقة الإدخال</label>
+      <div class="seg" id="calcMode"><button data-v="ex" class="on">المبلغ قبل الضريبة</button><button data-v="in">المبلغ شامل الضريبة</button></div>
+      <label>النسبة / المعاملة</label>
+      <div class="seg" id="calcRate"><button data-v="15" class="on">15% أساسية</button><button data-v="0">0% صفرية</button><button data-v="5">5% تصرفات عقارية RETT</button><button data-v="exempt">معفاة (بدون ضريبة)</button></div>
+      <label>سعر الوحدة (ريال)</label><input id="ccPrice" type="number" min="0" step="0.01" placeholder="0.00">
+      <label>الكمية</label><input id="ccQty" type="number" min="0" step="any" value="1">
+      <label>نسبة الخصم التجاري (%)</label><input id="ccDisc" type="number" min="0" max="100" step="0.01" value="0">
+      <label>عملة المبلغ (للمبالغ بعملات أجنبية)</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <select id="ccCcy"><option value="SAR">ريال سعودي SAR</option><option value="USD">دولار أمريكي USD</option><option value="EUR">يورو EUR</option><option value="GBP">جنيه إسترليني GBP</option><option value="AED">درهم إماراتي AED</option><option value="KWD">دينار كويتي KWD</option></select>
+        <input id="ccFx" type="number" min="0" step="any" value="1" placeholder="سعر الصرف مقابل الريال">
+      </div>
+      <div class="help">عند اختيار عملة أجنبية أدخل سعر صرف الريال مقابل الوحدة (يُحوَّل المبلغ تلقائياً للريال لغرض الإقرار — سعر البنك المركزي السعودي SAMA بتاريخ التوريد).</div>
+      <div class="row"><button class="btn btn-primary" id="calcBtn">احسب</button><button class="btn" id="calcSample">مثال: استخراج من 1,150 ريال شامل</button></div>
+    </div>
+    <div class="card">
+      <h3>النتيجة</h3>
+      <div id="calcOut"><div class="result"><b>بانتظار الإدخال.</b><br><span>القاعدة: ضريبة المبلغ الشامل = المبلغ ÷ 1.15 × 15% — مثال: 1,150 ÷ 1.15 = 1,000 قبل الضريبة، والضريبة 150 ريالاً.</span></div></div>
+      <div class="note">التوريدات الصفرية (0%) تتيح استرداد ضريبة المدخلات، أما التوريدات المعفاة فلا تتيح استرداد الضريبة المرتبطة بها. ضريبة التصرفات العقارية (RETT) بنسبة 5% نظام مستقل عن ضريبة القيمة المضافة ولا تُجمع عليها.</div>
+    </div>
+  </div>
+</section>

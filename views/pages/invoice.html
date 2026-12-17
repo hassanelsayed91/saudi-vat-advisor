@@ -1,0 +1,24 @@
+<section class="panel active" id="panel-invoice">
+  <div class="grid2">
+    <div class="card">
+      <h2>تدقيق الفاتورة والامتثال لـ«فاتورة»</h2>
+      <p class="sub">تحقق من استيفاء الفاتورة الضريبية (B2B) أو المبسطة (B2C) للمتطلبات النظامية قبل إصدارها أو اعتماد ضريبة مدخلاتها — فلا خصم بدون فاتورة ضريبية إلكترونية مستوفية.</p>
+      <label>نوع الفاتورة</label>
+      <div class="seg" id="invType"><button data-v="b2b" class="on">ضريبية B2B (منشأة لمنشأة)</button><button data-v="b2c">مبسطة B2C (لمستهلك نهائي)</button></div>
+      <label>رقم ضريبي للبائع (15 رقماً)</label><input id="invSellerVat" maxlength="15" inputmode="numeric" placeholder="3xxxxxxxxxxxxx">
+      <label>رقم ضريبي للمشتري (في B2B)</label><input id="invBuyerVat" maxlength="15" inputmode="numeric" placeholder="3xxxxxxxxxxxxx">
+      <label>إجمالي الفاتورة شامل الضريبة (ريال)</label><input id="invTotal" type="number" min="0" step="0.01" placeholder="0.00">
+      <label>مبلغ الضريبة الظاهر في الفاتورة (ريال)</label><input id="invVat" type="number" min="0" step="0.01" placeholder="0.00">
+      <div class="help">للفاتورة المبسطة: إذا كان الإجمالي أقل من 1,000 ريال لا يُشترط رقم المشتري الضريبي.</div>
+
+      <label style="margin-top:20px">عناصر الفاتورة المتوفرة فعلياً:</label>
+      <div id="invChecks"></div>
+      <div class="row"><button class="btn btn-primary" id="invBtn">افحص الفاتورة</button><button class="btn" id="invSample">فاتورة تجريبية ناقصة (للتجربة)</button></div>
+    </div>
+    <div class="card">
+      <h3>تقرير الفحص</h3>
+      <div id="invOut"><div class="result"><b>بانتظار الفحص.</b> حدد العناصر الموجودة في فاتورتك وسنبيّن النواقص النظامية وهل تصلح لخصم ضريبة المدخلات.</div></div>
+      <div class="note"><b>مرحلتا «فاتورة»:</b> الإصدار والحفظ الإلكتروني (المرحلة الأولى)، ثم الربط والتكامل مع الهيئة وإصدار الختم التشفيري (المرحلة الثانية — بحسب مجموعات الإلزام المعلنة). الإشعارات الدائنة والمدينة تخضع لذات ضوابط عناصر الفاتورة الأصلية.</div>
+    </div>
+  </div>
+</section>

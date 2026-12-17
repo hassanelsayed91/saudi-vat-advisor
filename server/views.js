@@ -1,0 +1,327 @@
+'use strict';
+/**
+ * Server-side view layer for Saudi VAT Advisor (zero dependencies).
+ *
+ * The site is split into real pages with their own URLs:
+ *   Public:   /  ·  /pricing  ·  /login  ·  /register
+ *   App:      /app/<panel>  (profile, calc, import, tools, return, invoice,
+ *                            rcm, letters, account, guide)
+ *
+ * views/layout.html is the shared shell; each route renders a view inside it.
+ * views/pages/<panel>.html holds the workspace panel markup (one per page).
+ * In production the templates are cached in memory after the first read.
+ */
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const VIEWS_DIR = path.join(__dirname, '..', 'views');
+const VERSION = require('../package.json').version;
+const IS_PROD = process.env.NODE_ENV === 'production';
+const cache = new Map();
+
+function loadView(rel) {
+  if (IS_PROD && cache.has(rel)) return cache.get(rel);
+  const txt = fs.readFileSync(path.join(VIEWS_DIR, rel), 'utf8').replace(/^\uFEFF/, '');
+  if (IS_PROD) cache.set(rel, txt);
+  return txt;
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/** Replace {{token}} placeholders in one pass (inserted values are not re-scanned). */
+function fill(template, vars) {
+  return template.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? String(vars[k] ?? '') : ''));
+}
+
+/* ---------------- workspace panels ---------------- */
+const PANELS = [
+  {
+    key: 'profile', label: 'ملف المنشأة',
+    title: 'ملف المنشأة والوضع الضريبي',
+    desc: 'أدخل بيانات منشأتك لمعرفة وجوب التسجيل، الفترة الضريبية، أحقية الأساس النقدي والمهلة النظامية.',
+    scripts: ['/assets/js/app.js'],
+  },
+  {
+    key: 'calc', label: 'حاسبة الضريبة',
+    title: 'حاسبة ضريبة القيمة المضافة',
+    desc: 'احسب الضريبة قبل أو شامل الضريبة: 15%، 0%، معفاة، وضريبة التصرفات العقارية 5% — مع العملات الأجنبية.',
+    scripts: ['/assets/js/app.js'],
+  },
+  {
+    key: 'import', label: 'استيراد ملف',
+    title: 'استيراد ملف Excel / CSV / PDF',
+    desc: 'ارفع تقرير برنامجك المحاسبي ليُصنَّف تلقائياً إلى خانات إقرار ZATCA — الملف يُقرأ داخل متصفحك فقط.',
+    scripts: ['/assets/js/vendor/xlsx.full.min.js', '/assets/js/vendor/pdf.min.js', '/assets/js/import.js'],
+  },
+  {
+    key: 'tools', label: 'أدوات ومستندات',
+    title: 'الأدوات والمستندات',
+    desc: 'مولّد الفواتير وعروض الأسعار والسندات مع QR، قارئ QR، سجل المصروفات، مطابقة بنكية، وحاسبات مجانية.',
+    scripts: ['/assets/js/vendor/qrcode.min.js', '/assets/js/vendor/jsQR.min.js', '/assets/js/vendor/pdf.min.js', '/assets/js/tools.js'],
+  },
+  {
+    key: 'return', label: 'الإقرار الضريبي',
+    title: 'إعداد الإقرار الضريبي',
+    desc: 'نموذج ZATCA كامل: المبيعات والمشتريات والاحتساب العكسي والتصحيحات مع صافي المستحق وموعد الاستحقاق.',
+    scripts: ['/assets/js/app.js'],
+  },
+  {
+    key: 'invoice', label: 'تدقيق الفواتير',
+    title: 'تدقيق الفاتورة والامتثال لـ«فاتورة»',
+    desc: 'تحقق من استيفاء الفاتورة الضريبية أو المبسطة للعناصر النظامية واتساق الضريبة قبل اعتماد الخصم.',
+    scripts: ['/assets/js/app.js'],
+  },
+  {
+    key: 'rcm', label: 'الاحتساب العكسي',
+    title: 'الاحتساب العكسي والخصم النسبي',
+    desc: 'معالجة استيراد الخدمات (RCM)، نسبة الخضوع للأنشطة المختلطة، والنفقات غير القابلة للخصم.',
+    scripts: ['/assets/js/app.js'],
+  },
+  {
+    key: 'letters', label: 'خطابات ZATCA',
+    title: 'خطابات ZATCA الرسمية',
+    desc: 'صياغة خطابات الاسترداد والترحيل والاعتراض والتصحيح وطلب المهلة — جاهزة للنسخ أو التحميل.',
+    scripts: ['/assets/js/app.js'],
+  },
+  {
+    key: 'account', label: 'حسابي', auth: true,
+    title: 'حسابي وشركاتي وفريقي',
+    desc: 'شركاتك المحفوظة، سجل أعمالك، دعوة فريقك بأدوار وصلاحيات، وأمان حسابك وبياناتك.',
+    scripts: [],
+  },
+  {
+    key: 'guide', label: 'الأدلة والغرامات',
+    title: 'الأدلة والغرامات والأسئلة الشائعة',
+    desc: 'حاسبة موعد الاستحقاق، جدول الغرامات، المعاملات الضريبية الأساسية، والإجابة عن الأسئلة المتكررة.',
+    scripts: ['/assets/js/app.js'],
+  },
+];
+const PANEL_MAP = Object.fromEntries(PANELS.map(p => [p.key, p]));
+
+/* ---------------- public pages ---------------- */
+const PUBLIC_PAGES = {
+  '/': {
+    view: 'home.html', page: 'home', nav: 'home', bodyClass: 'public-page',
+    title: 'مستشار ضريبة القيمة المضافة — السعودية | ZATCA VAT Advisor',
+    description: 'تطبيق ويب متكامل لإعداد إقرار ضريبة القيمة المضافة السعودية، تدقيق الفواتير الإلكترونية (فاتورة)، الاحتساب العكسي، الخصم النسبي، وخطابات هيئة الزكاة والضريبة والجمارك ZATCA.',
+  },
+  '/pricing': {
+    view: 'pricing.html', page: 'pricing', nav: 'pricing', bodyClass: 'public-page',
+    title: 'الباقات والاشتراك — مستشار ضريبة القيمة المضافة',
+    description: 'باقات مستشار ضريبة القيمة المضافة: تجربة مجانية 90 يوماً، باقة أساسية مجانية، Pro وBusiness شهرياً أو سنوياً، وتفعيل أكواد الاشتراك.',
+  },
+  '/login': {
+    view: 'login.html', page: 'login', nav: '', bodyClass: 'public-page auth-page', guestOnly: true,
+    title: 'تسجيل الدخول — مستشار ضريبة القيمة المضافة',
+    description: 'سجّل الدخول إلى حسابك في مستشار ضريبة القيمة المضافة للوصول إلى شركاتك وإقراراتك وفريقك.',
+  },
+  '/register': {
+    view: 'register.html', page: 'register', nav: '', bodyClass: 'public-page auth-page', guestOnly: true,
+    title: 'إنشاء حساب مجاني — مستشار ضريبة القيمة المضافة',
+    description: 'أنشئ حسابك المجاني واحصل على 90 يوماً كاملة الأدوات بدون بطاقة ائتمان: إقرار ضريبة القيمة المضافة، تدقيق الفواتير، الأدوات والمستندات.',
+  },
+};
+
+/* ---------------- shared chrome ---------------- */
+const LOGO = '<img class="logo-img" src="/assets/logo.svg" alt="" width="40" height="40">';
+
+function brand() {
+  return `<a class="brand brand-link" href="/" aria-label="مستشار ضريبة القيمة المضافة — الرئيسية">
+  ${LOGO}
+  <span class="brand-text"><b>مستشار <span class="accent">القيمة المضافة</span><span class="mini-badge">ZATCA · VAT</span></b><span class="sub">المملكة العربية السعودية — هيئة الزكاة والضريبة والجمارك</span></span>
+</a>`;
+}
+
+function themeButton() {
+  return '<button class="icon-btn" id="themeToggle" type="button" title="الوضع الليلي / النهاري" aria-label="تبديل المظهر">☾</button>';
+}
+
+function publicHeader(active) {
+  const items = [
+    ['/', 'الرئيسية', 'home'],
+    ['/pricing', 'الباقات والاشتراك', 'pricing'],
+    ['/app/guide', 'الدليل والغرامات', 'guide'],
+    ['/app/profile', 'مساحة العمل', 'app'],
+  ];
+  return `<header class="topbar">
+  <div class="wrap topbar-in">
+    ${brand()}
+    <nav class="top-nav" aria-label="التنقل الرئيسي">
+      ${items.map(([href, label, key]) => `<a href="${href}"${key === active ? ' class="active" aria-current="page"' : ''}>${label}</a>`).join('\n      ')}
+    </nav>
+    <div class="top-actions">
+      ${themeButton()}
+      <span id="authArea" class="auth-area"></span>
+    </div>
+  </div>
+</header>`;
+}
+
+function appHeader() {
+  return `<header class="topbar">
+  <div class="wrap topbar-in">
+    ${brand()}
+    <div class="top-actions">
+      <span class="engine-pill"><b>حفظ تلقائي</b><small>على جهازك وحسابك السحابي</small></span>
+      ${themeButton()}
+      <span id="authArea" class="auth-area"></span>
+      <span class="saved" id="saveState">بياناتك محفوظة محلياً على جهازك</span>
+      <a class="btn btn-sm" href="/pricing">الباقات</a>
+      <button class="btn btn-sm" id="printPageBtn" type="button">طباعة / PDF</button>
+      <a class="btn btn-sm btn-gold" href="/app/return">إعداد الإقرار الآن</a>
+    </div>
+  </div>
+</header>`;
+}
+
+function appNav(active) {
+  return `<nav class="tabs no-print" aria-label="أدوات مساحة العمل">
+  <div class="wrap tabs-in" id="tabsBar">
+    ${PANELS.map(p => `<a class="tabbtn${p.key === active ? ' active' : ''}" href="/app/${p.key}" data-panel="${p.key}"${p.key === active ? ' aria-current="page"' : ''}>${p.label}</a>`).join('\n    ')}
+  </div>
+</nav>`;
+}
+
+function layout(opts) {
+  const scripts = ['/assets/js/core.js', ...(opts.scripts || []), '/assets/js/auth.js'];
+  return fill(loadView('layout.html'), {
+    title: esc(opts.title),
+    description: esc(opts.description || ''),
+    robots: opts.noindex
+      ? '<meta name="robots" content="noindex,nofollow">'
+      : '<meta name="robots" content="index,follow">',
+    page: esc(opts.page || ''),
+    panel: esc(opts.panel || ''),
+    bodyClass: esc(opts.bodyClass || ''),
+    v: esc(VERSION),
+    header: opts.header || '',
+    nav: opts.nav || '',
+    content: opts.content || '',
+    // version query busts the 1-hour static cache after a deploy
+    scripts: scripts.map(s => `<script src="${s}?v=${VERSION}"></script>`).join('\n'),
+  });
+}
+
+/* ---------------- page renderers ---------------- */
+function renderPublic(pub) {
+  return layout({
+    title: pub.title,
+    description: pub.description,
+    page: pub.page,
+    bodyClass: pub.bodyClass,
+    header: publicHeader(pub.nav || pub.page),
+    nav: '',
+    content: loadView(pub.view),
+    scripts: [],
+  });
+}
+
+function renderApp(panelKey) {
+  const p = PANEL_MAP[panelKey];
+  const content = `<main class="wrap" id="appMain">
+  <div class="page-head no-print">
+    <div>
+      <h1>${esc(p.title)}</h1>
+      <p>${esc(p.desc)}</p>
+    </div>
+  </div>
+  <div id="guestBanner" class="guest-banner no-print" hidden></div>
+  ${loadView('pages/' + panelKey + '.html')}
+</main>`;
+  return layout({
+    title: `${p.title} — مستشار ضريبة القيمة المضافة السعودية`,
+    description: p.desc,
+    page: 'app',
+    panel: p.key,
+    bodyClass: 'app-page',
+    header: appHeader(),
+    nav: appNav(p.key),
+    content,
+    scripts: p.scripts || [],
+    noindex: true,
+  });
+}
+
+function renderNotFound() {
+  return layout({
+    title: 'الصفحة غير موجودة — مستشار ضريبة القيمة المضافة',
+    description: 'الصفحة المطلوبة غير موجودة.',
+    page: 'notfound',
+    bodyClass: 'public-page',
+    header: publicHeader(''),
+    nav: '',
+    content: loadView('404.html'),
+    scripts: [],
+    noindex: true,
+  });
+}
+
+/* ---------------- HTTP helpers ---------------- */
+function sendHtml(req, res, status, html) {
+  const buf = Buffer.from(html, 'utf8');
+  const etag = `"${crypto.createHash('sha1').update(buf).digest('base64url').slice(0, 22)}"`;
+  const headers = {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'no-cache',
+    'ETag': etag,
+    'Vary': 'Accept-Encoding',
+  };
+  if (status === 200 && req.headers['if-none-match'] === etag) {
+    res.writeHead(304, headers);
+    res.end();
+    return;
+  }
+  headers['Content-Length'] = buf.length;
+  res.writeHead(status, headers);
+  res.end(req.method === 'HEAD' ? undefined : buf);
+}
+
+function redirect(res, status, location) {
+  res.writeHead(status, { Location: location, 'Cache-Control': 'no-store' });
+  res.end();
+}
+
+/**
+ * Handle a page route. Returns true when the response was sent.
+ * ctx: { hasSession: boolean }
+ */
+function route(req, res, url, ctx) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return false;
+  const rawPath = url.pathname;
+  const pathname = rawPath.length > 1 && rawPath.endsWith('/') ? rawPath.slice(0, -1) : rawPath;
+  if (pathname === '/index.html') { redirect(res, 301, '/'); return true; }
+  if (pathname === '/app') { redirect(res, 302, '/app/profile'); return true; }
+
+  const appMatch = pathname.match(/^\/app\/([a-z]+)$/);
+  if (appMatch && PANEL_MAP[appMatch[1]]) {
+    const key = appMatch[1];
+    if (!ctx || !ctx.hasSession) {
+      if (PANEL_MAP[key].auth) {
+        redirect(res, 302, '/login?next=' + encodeURIComponent('/app/' + key));
+        return true;
+      }
+    }
+    sendHtml(req, res, 200, renderApp(key));
+    return true;
+  }
+
+  const pub = PUBLIC_PAGES[pathname];
+  if (pub) {
+    if (pub.guestOnly && ctx && ctx.hasSession) {
+      redirect(res, 302, '/app/account');
+      return true;
+    }
+    sendHtml(req, res, 200, renderPublic(pub));
+    return true;
+  }
+  return false;
+}
+
+function notFound(req, res) {
+  sendHtml(req, res, 404, renderNotFound());
+}
+
+module.exports = { route, notFound, PANELS, PANEL_MAP, PUBLIC_PAGES };

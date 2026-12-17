@@ -1,0 +1,33 @@
+<main class="wrap auth-wrap">
+  <div class="card auth-card">
+    <div class="auth-head">
+      <img src="/assets/logo.svg" alt="" width="48" height="48">
+      <div>
+        <h1>إنشاء حساب مجاني</h1>
+        <p class="sub" style="margin:2px 0 0">حساب واحد لكل منشأة أو محاسب — تبدأ فترتك المجانية (90 يوماً) فوراً وبدون بطاقة ائتمان.</p>
+      </div>
+    </div>
+    <ul class="auth-benefits">
+      <li><b>90 يوماً</b> كاملة الأدوات من تاريخ إنشاء الحساب.</li>
+      <li>حفظ شركاتك وإقراراتك وتقارير فواتيرك وخطاباتك سحابياً ومزامنتها بين الأجهزة.</li>
+      <li>دعوة فريقك بأدوار وصلاحيات محددة (مشرف / محاسب / مشاهد).</li>
+    </ul>
+    <form id="authRegisterForm" method="post" action="/register">
+      <label for="regName">الاسم الكامل</label>
+      <input id="regName" name="name" required autocomplete="name" placeholder="مثال: محمد العتيبي">
+      <label for="regEmail">البريد الإلكتروني للعمل</label>
+      <input id="regEmail" name="email" type="email" required autocomplete="username" placeholder="you@company.sa">
+      <label for="regPass">كلمة المرور (8 أحرف على الأقل)</label>
+      <input id="regPass" name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="••••••••">
+      <label for="regCompany">اسم المنشأة الأولى (اختياري)</label>
+      <input id="regCompany" name="company" placeholder="مثال: شركة الأفق التجارية">
+      <div class="row">
+        <button class="btn btn-primary" type="submit">إنشاء الحساب المجاني</button>
+        <a class="btn" href="/login">لدي حساب — تسجيل الدخول</a>
+      </div>
+      <div class="help">بالإنشاء أنت توافق على حفظ بيانات شركتك وإقراراتك في حسابك لاستخدامها داخل الأدوات فقط.</div>
+    </form>
+    <div id="authMsg"></div>
+    <div class="note">تريد معرفة ما ستحصل عليه بعد التجربة؟ اطّلع على <a href="/pricing">الباقات والاشتراك</a>.</div>
+  </div>
+</main>

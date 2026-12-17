@@ -1,0 +1,52 @@
+<section class="panel active" id="panel-profile">
+  <div class="grid2">
+    <div class="card">
+      <h2>بيانات المنشأة</h2>
+      <p class="sub">تُحفظ تلقائياً على جهازك (localStorage) ولا تُرسل لأي خادم. بناءً عليها تُكيَّف النتائج: الفترة الضريبية، أحقية الأساس النقدي، والحالة التسجيلية.</p>
+      <label>اسم المنشأة</label><input id="coName" placeholder="مثال: شركة الأفق التجارية">
+      <label>الرقم الضريبي (15 رقماً)</label><input id="coVat" inputmode="numeric" maxlength="15" placeholder="3xxxxxxxxxxxxx">
+      <div class="help" id="vatHint"></div>
+      <label>التوريدات السنوية الخاضعة للضريبة (ريال) — آخر 12 شهراً</label>
+      <input id="coSupplies" type="number" min="0" placeholder="مثال: 1250000">
+      <label>نوع نشاط المنشأة الرئيسي</label>
+      <select id="coActivity">
+        <option value="general">تجارة عامة / خدمات خاضعة بالكامل للنسبة الأساسية</option>
+        <option value="mixed">أنشطة مختلطة (خاضعة + معفاة) — يلزم الخصم النسبي</option>
+        <option value="exempt">معفاة بالكامل (خدمات مالية محددة / تأجير سكني)</option>
+        <option value="zero">صادرات ونشاط دولي بنسبة صفرية</option>
+        <option value="realestate">عقارات خاضعة لضريبة التصرفات العقارية RETT (5%)</option>
+      </select>
+      <label>الأساس المحاسبي الحالي</label>
+      <div class="seg" id="basisSeg">
+        <button data-v="accrual" class="on">الاستحقاق (الأصل)</button>
+        <button data-v="cash">النقدي (بموافقة الهيئة)</button>
+      </div>
+      <div class="row"><button class="btn btn-primary" id="profileCalc">احسب وضعي الضريبي</button></div>
+    </div>
+
+    <div class="card">
+      <h3>نتيجة التحليل الضريبي</h3>
+      <div id="profileResult"><div class="result"><b>أدخل بيانات المنشأة ثم اضغط «احسب وضعي الضريبي».</b><br>سيظهر لك: وجوب التسجيل أو اختياريته، الفترة الضريبية (شهرية/ربعية)، أحقية الأساس النقدي، والمهلة النظامية.</div></div>
+      <table id="profileTable" style="display:none">
+        <tr><th style="width:42%">البند</th><th>الحكم النظامي</th></tr>
+        <tr><td>التسجيل في ضريبة القيمة المضافة</td><td id="pt-reg"></td></tr>
+        <tr><td>الفترة الضريبية</td><td id="pt-period"></td></tr>
+        <tr><td>مهلة تقديم الإقرار والسداد</td><td id="pt-due"></td></tr>
+        <tr><td>الأساس النقدي (≤ 5 ملايين ريال)</td><td id="pt-cash"></td></tr>
+        <tr><td>حفظ السجلات</td><td>6 سنوات — و15 سنة للسجلات المتعلقة بالعقارات</td></tr>
+      </table>
+      <div class="note" id="profileNote" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3>حدود التسجيل والفترة الضريبية — سلم سريع</h3>
+    <table>
+      <tr><th>التوريدات الخاضعة خلال 12 شهراً</th><th>التسجيل</th><th>الفترة الضريبية</th></tr>
+      <tr><td>أقل من 187,500 ريال</td><td><span class="badge b-info">غير ملزم — التسجيل الاختياري متاح بشروطه</span></td><td rowspan="2">ربع سنوية</td></tr>
+      <tr><td>187,500 – 375,000 ريال</td><td><span class="badge b-warn">تسجيل اختياري</span></td></tr>
+      <tr><td><b>375,000 ريال فأكثر</b></td><td><span class="badge b-bad">إلزامي — خلال 30 يوماً من تجاوز الحد</span></td>
+        <td>ربع سنوية إذا ≤ 40 مليون ريال<br><b>شهرية</b> إذا تجاوزت التوريدات 40 مليون ريال</td></tr>
+    </table>
+  </div>
+</section>

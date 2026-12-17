@@ -1,0 +1,34 @@
+<section class="panel active" id="panel-letters">
+  <div class="grid2">
+    <div class="card">
+      <h2>صياغة خطابات رسمية إلى ZATCA</h2>
+      <p class="sub">خطاب نظامي جاهز ببيانات منشأتك — انسخه أو حمّله أو اطبعه.</p>
+      <label>نوع الخطاب</label>
+      <select id="letType">
+        <option value="refund">طلب استرداد رصيد دائن (ضريبة مدخلات زائدة)</option>
+        <option value="carry">ترحيل الرصيد الدائن للفترة التالية</option>
+        <option value="objection">اعتراض على ربط / قرار الهيئة</option>
+        <option value="correction">تصحيح خطأ في إقرار سابق</option>
+        <option value="extension">طلب مهلة / تمديد لتقديم السجلات</option>
+      </select>
+      <label>اسم المنشأة</label><input id="letCo">
+      <label>الرقم الضريبي</label><input id="letVat" maxlength="15">
+      <label>السجل التجاري</label><input id="letCr">
+      <label>الفترة الضريبية المعنية</label><input id="letPeriod" placeholder="مثال: الربع الثاني 2026">
+      <label>المبلغ المعني (ريال)</label><input id="letAmount" type="number" min="0" step="0.01">
+      <label>رقم الفاتورة / الإقرار / الخطاب المرجعي</label><input id="letRef" placeholder="RN-xxxx / F-xxxx">
+      <label>شرح موجز للوقائع</label><textarea id="letFacts" rows="3" placeholder="اشرح باختصار: سبب الرصيد الدائن، أو وجه الاعتراض، أو الخطأ المكتشف..."></textarea>
+      <label>الجهة المخاطبة</label><input id="letTo" value="إدارة ضريبة القيمة المضافة — هيئة الزكاة والضريبة والجمارك">
+      <div class="row">
+        <button class="btn btn-primary" id="letBtn">إنشاء الخطاب</button>
+        <button class="btn" id="letCopy">نسخ النص</button>
+        <button class="btn" id="letDownload">تحميل .txt</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>مسودة الخطاب</h3>
+      <textarea id="letOut" rows="24" style="white-space:pre-wrap" placeholder="اضغط «إنشاء الخطاب» لتظهر المسودة هنا قابلة للتعديل..."></textarea>
+      <div class="note">راجع جميع المبالغ والأرقام قبل الإرسال عبر بوابة الهيئة، وأرفق السجلات المؤيدة. الخطاب أداة صياغة لا يغني عن مراجعة مستشار ضريبي للحالات المعقدة.</div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,72 @@
+<section class="panel active" id="panel-account">
+  <div class="card">
+    <h2>حسابي وشركاتي</h2>
+    <p class="sub">حساب واحد لكل منشأة أو محاسب: شركاتك وإقراراتك وتقارير فواتيرك وخطاباتك محفوظة سحابياً ومتاحة من أي جهاز بعد تسجيل الدخول.</p>
+    <div id="accountBox"></div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3>تبدأ خلال دقائق — 3 خطوات</h3>
+    <div class="grid3">
+      <div><span class="stepnum">1</span><b>جهّز حسابك</b><p class="sub" style="margin:4px 0 0">أنشئ حسابك المجاني وأضف منشأتك (رقم ضريبي وتوريدات سنوية) — يُضبط وضعك الضريبي تلقائياً.</p></div>
+      <div><span class="stepnum">2</span><b>ارفع ملفك أو أصدر مستندك</b><p class="sub" style="margin:4px 0 0">ارفع Excel/PDF من برنامجك المحاسبي، أو أصدر فاتورة/عرض سعر من صفحة الأدوات.</p></div>
+      <div><span class="stepnum">3</span><b>راجع إقرارك واعرف وضعك</b><p class="sub" style="margin:4px 0 0">تُعبّأ خانات الإقرار تلقائياً مع صافي المستحق/الدائن وتنبيهات الاستحقاق والغرامات.</p></div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:18px">
+    <div class="card">
+      <h3>شركاتي</h3>
+      <div id="companiesList"></div>
+      <label>إضافة شركة جديدة — الاسم</label><input id="newCoName" placeholder="اسم المنشأة">
+      <label>الرقم الضريبي (15 رقماً)</label><input id="newCoVat" maxlength="15" inputmode="numeric" placeholder="3xxxxxxxxxxxxx">
+      <label>التوريدات السنوية الخاضعة (ريال)</label><input id="newCoSupplies" type="number" min="0" placeholder="0">
+      <div class="row"><button class="btn btn-primary" id="addCompanyBtn">إضافة الشركة إلى حسابي</button></div>
+      <div class="help">عدد الشركات المسموح حسب باقتك الحالية — الترقية ترفع الحد فوراً.</div>
+    </div>
+    <div class="card">
+      <h3>سجل أعمالي المحفوظ</h3>
+      <div id="recordsList"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3>فريقي وصلاحياته</h3>
+    <p class="sub">ادعُ محاسبك أو فريقك بأدوار محددة: مشرف (إدارة كاملة عدا الحذف)، محاسب (إضافة وتعديل وحفظ)، مشاهد (اطلاع فقط).</p>
+    <label>الشركة</label><select id="teamCompany"></select>
+    <label>البريد الإلكتروني للعضو</label><input id="teamEmail" type="email" placeholder="accountant@company.sa">
+    <label>الدور</label>
+    <select id="teamRole"><option value="admin">مشرف</option><option value="accountant">محاسب</option><option value="viewer">مشاهد (اطلاع فقط)</option></select>
+    <div class="row"><button class="btn btn-primary" id="teamInviteBtn">إضافة العضو</button></div>
+    <div id="teamMembers" style="margin-top:12px"></div>
+    <div class="help">إن لم يكن العضو مسجلاً بعد ستصله الدعوة تلقائياً عند تسجيله بنفس البريد.</div>
+  </div>
+
+  <div class="card" style="margin-top:18px;display:none" id="securityCard">
+    <h3>الأمان والبيانات</h3>
+    <div class="grid2">
+      <div>
+        <label>كلمة المرور الحالية</label><input id="pwCurrent" type="password" autocomplete="current-password">
+        <label>كلمة المرور الجديدة (8 أحرف على الأقل)</label><input id="pwNew" type="password" autocomplete="new-password" minlength="8">
+        <div class="row"><button class="btn btn-primary" id="pwChangeBtn">تغيير كلمة المرور</button></div>
+        <div class="help">عند تغييرها تُنهى جلسات الأجهزة الأخرى ويبقى هذا الجهاز مسجلاً.</div>
+      </div>
+      <div>
+        <p class="sub">تصدير نسخة كاملة من بياناتك (شركاتك وسجلاتك) بصيغة JSON، أو حذف الحساب نهائياً مع كل ما يتبعه.</p>
+        <div class="row">
+          <button class="btn" id="exportDataBtn">تصدير بياناتي</button>
+          <button class="btn btn-danger" id="deleteAccountBtn">حذف الحساب نهائياً</button>
+        </div>
+        <div class="help">حذف الحساب لا يمكن التراجع عنه: تُحذف شركاتك المملوكة وسجلاتك وعضوياتك لدى الآخرين. أدخل كلمة المرور الحالية أعلاه لتأكيد الحذف.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card sub-cta" style="margin-top:18px">
+    <div>
+      <h3 style="margin:0 0 4px">الباقات والاشتراك</h3>
+      <p class="sub" style="margin:0">فعّل كود اشتراك، أو قارن الباقات ورقِّ باقتك — صفحة الاشتراك أصبحت مستقلة عن حسابك.</p>
+    </div>
+    <a class="btn btn-primary" href="/pricing">إدارة الاشتراك والباقات ←</a>
+  </div>
+</section>

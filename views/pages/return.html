@@ -1,0 +1,30 @@
+<section class="panel active" id="panel-return">
+  <div class="card print-this">
+    <h2>إعداد إقرار ضريبة القيمة المضافة — نموذج ZATCA</h2>
+    <p class="sub">أدخل <b>قيم المبيعات والمشتريات قبل الضريبة</b> (ريال) لكل خانة. تُحسب الضريبة تلقائياً. الاستيراد عبر الاحتساب العكسي يُثبت في جانبي المبيعات والمشتريات ويصفر أثره إذا كانت النشاطات خاضعة بالكامل.</p>
+
+    <label>الفترة الضريبية</label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <select id="retPeriodType"><option value="quarterly">ربع سنوية</option><option value="monthly">شهرية</option></select>
+      <select id="retQuarter"><option value="1">الربع الأول (يناير–مارس)</option><option value="2">الربع الثاني (أبريل–يونيو)</option><option value="3">الربع الثالث (يوليو–سبتمبر)</option><option value="4">الربع الرابع (أكتوبر–ديسمبر)</option></select>
+      <select id="retMonth"></select>
+      <input id="retYear" type="number" value="2026">
+    </div>
+
+    <h3 style="margin-top:24px">المبيعات (التوريدات)</h3>
+    <table id="salesTable"></table>
+    <h3 style="margin-top:22px">المشتريات والاستيرادات</h3>
+    <table id="purchTable"></table>
+    <label>تصحيحات فترات سابقة — مبلغ الضريبة المصححة (ريال، موجب للزيادة / سالب للنقصان)</label>
+    <input type="number" step="0.01" id="ret_adj" placeholder="0.00">
+    <div class="help">ما لا يتجاوز 5,000 ريال يُسوَّى في الإقرار الحالي؛ ما زاد يوجب إقراراً معدلاً للفترة الأصلية.</div>
+
+    <div class="row no-print">
+      <button class="btn btn-primary" id="retCalc">احسب الإقرار</button>
+      <button class="btn" id="retSample">تحميل بيانات مثال</button>
+      <button class="btn" id="printReturnBtn">طباعة الإقرار</button>
+      <button class="btn btn-danger" id="retClear">تصفير</button>
+    </div>
+    <div id="retOut"></div>
+  </div>
+</section>
