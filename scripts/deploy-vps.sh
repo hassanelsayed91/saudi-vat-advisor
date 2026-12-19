@@ -29,6 +29,8 @@ if [ ! -f .env ]; then
   echo "Generated ADMIN_TOKEN written to .env — save it somewhere safe!"
 fi
 mkdir -p data
+# container runs as uid 1000 (node) — the bind-mounted data dir must be writable by it
+sudo chown 1000:1000 data || chmod 777 data
 
 echo "==> Caddyfile"
 if [ -n "$DOMAIN" ]; then
