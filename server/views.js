@@ -187,7 +187,7 @@ const PUBLIC_PAGES = {
 };
 
 /* ---------------- shared chrome ---------------- */
-const LOGO = '<img class="logo-img" src="/assets/logo.svg" alt="" width="40" height="40">';
+const LOGO = `<img class="logo-img" src="/assets/logo.svg?v=${VERSION}" alt="" width="40" height="40">`;
 
 function brand() {
   return `<a class="brand brand-link" href="/" aria-label="مستشار ضريبة القيمة المضافة — الرئيسية">

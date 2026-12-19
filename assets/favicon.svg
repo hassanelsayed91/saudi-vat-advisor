@@ -1,55 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="شعار مستشار ضريبة القيمة المضافة">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#12b981"/>
-      <stop offset="0.55" stop-color="#0aa06e"/>
-      <stop offset="1" stop-color="#065f36"/>
-    </linearGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#e3c37a"/>
-      <stop offset="0.5" stop-color="#c8a96a"/>
-      <stop offset="1" stop-color="#a9823f"/>
+      <stop offset="0" stop-color="#14c38e"/>
+      <stop offset="1" stop-color="#0aa06e"/>
     </linearGradient>
   </defs>
-
-  <!-- rounded app-icon background -->
-  <rect x="4" y="4" width="232" height="232" rx="54" fill="url(#bg)"/>
-
-  <!-- ===== Palm crown: fronds from dispersed points around the crown ===== -->
-  <g fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round">
-    <path d="M114 66 C98 48 78 40 60 47"/>
-    <path d="M112 58 C101 37 85 25 66 24"/>
-    <path d="M116 51 C110 31 101 17 88 10"/>
-    <path d="M120 50 C120 34 120 21 121 11"/>
-    <path d="M126 66 C142 48 162 40 180 47"/>
-    <path d="M128 58 C139 37 155 25 174 24"/>
-    <path d="M124 51 C130 31 139 17 152 10"/>
-  </g>
-  <!-- trunk -->
-  <path d="M112 112 C114 94 115 80 116 68 L124 68 C125 80 126 94 128 112 C124 116 116 116 112 112 Z" fill="url(#gold)"/>
-  <circle cx="120" cy="66" r="8" fill="url(#gold)"/>
-
-  <!-- ===== Invoice document ===== -->
-  <g>
-    <path d="M78 110 h64 l24 24 v60 a10 10 0 0 1 -10 10 H78 a10 10 0 0 1 -10 -10 v-74 a10 10 0 0 1 10 -10 Z" fill="#ffffff"/>
-    <path d="M142 110 l24 24 h-14 a10 10 0 0 1 -10 -10 Z" fill="#bfe9d8"/>
-    <rect x="82" y="126" width="42" height="8" rx="4" fill="#0aa06e"/>
-    <rect x="82" y="144" width="66" height="7" rx="3.5" fill="#cfe3d8"/>
-    <rect x="82" y="159" width="54" height="7" rx="3.5" fill="#cfe3d8"/>
-    <g fill="#12362a">
-      <rect x="82" y="176" width="9" height="9" rx="1.5"/>
-      <rect x="95" y="176" width="9" height="9" rx="1.5"/>
-      <rect x="82" y="189" width="9" height="9" rx="1.5"/>
-      <rect x="98" y="189" width="6" height="6" rx="1"/>
-    </g>
-    <rect x="112" y="180" width="40" height="16" rx="8" fill="url(#gold)"/>
-    <circle cx="120" cy="188" r="3" fill="#ffffff"/>
-    <rect x="128" y="185" width="17" height="6" rx="3" fill="#ffffff" opacity="0.85"/>
-  </g>
-
-  <!-- ===== Crossed curved swords (chunky crescent blades) ===== -->
-  <g fill="url(#gold)">
-    <path d="M60 210 Q120 244 180 210 Q120 220 60 210 Z"/>
-    <path d="M60 226 Q120 202 180 226 Q120 222 60 226 Z"/>
-  </g>
+  <!-- simple geometric ض: loop + dot above + sweeping tail -->
+  <rect x="8" y="8" width="224" height="224" rx="52" fill="url(#bg)"/>
+  <path d="M120 38 L136 54 L120 70 L104 54 Z" fill="#ffffff"/>
+  <circle cx="120" cy="112" r="33" fill="none" stroke="#ffffff" stroke-width="17"/>
+  <path d="M146 130 C120 168 94 188 56 188" fill="none" stroke="#ffffff" stroke-width="17" stroke-linecap="round"/>
 </svg>
