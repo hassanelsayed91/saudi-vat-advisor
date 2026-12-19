@@ -76,11 +76,11 @@ if ($('calcBtn')) {
     let before, vat, total, formula;
     if (mode === 'ex') {
       before = r2(price * qty * (1 - disc / 100)); vat = r2(before * rate); total = r2(before + vat);
-      formula = `قبل الضريبة = السعر × الكمية × (1 − الخصم) = ${fmt(price)} × ${qty} × ${1 - disc / 100}<br>الضريبة = قبل الضريبة × ${rate * 100}%`;
+      formula = `قبل الضريبة = السعر × الكمية × (1 − الخصم)<br>الضريبة = قبل الضريبة × ${rate * 100}%`;
     } else {
       const gross = r2(price * qty * (1 - disc / 100)); const denom = 1 + rate;
       before = r2(gross / denom); vat = r2(gross - before); total = gross;
-      formula = rate === 0 ? 'النسبة صفرية/معفاة — لا ضريبة تُستخرج' : `قبل الضريبة = الشامل ÷ ${denom} = ${fmt(gross)} ÷ ${denom}<br>الضريبة = الشامل − قبل الضريبة`;
+      formula = rate === 0 ? 'النسبة صفرية/معفاة — لا ضريبة تُستخرج' : `قبل الضريبة = الشامل ÷ ${denom}<br>الضريبة = الشامل − قبل الضريبة`;
     }
     const label = rk === 'exempt' ? 'توريد معفى — بدون ضريبة' : rk === '5' ? 'ضريبة تصرفات عقارية RETT بنسبة 5%' : rate === 0 ? 'توريد صفري (0%) — مع حق خصم المدخلات' : 'النسبة الأساسية 15%';
     const ccy = $('ccCcy') ? $('ccCcy').value : 'SAR', fx = ccy === 'SAR' ? 1 : (+($('ccFx') ? $('ccFx').value : 1) || 0);

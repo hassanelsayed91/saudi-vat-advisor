@@ -1,6 +1,6 @@
 {
   "name": "saudi-vat-advisor",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "private": true,
   "description": "Saudi VAT (ZATCA) web app — returns, invoice audit, reverse charge, letters, document tools, accounts & subscription plans",
   "main": "server/server.js",

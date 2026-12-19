@@ -186,7 +186,7 @@ a.feat-card:hover{transform:translateY(-2px);border-color:var(--teal);box-shadow
 .auth-card .row{margin-top:14px}
 .auth-benefits{background:var(--track);border:1px solid var(--line);border-radius:12px;padding:10px 24px 10px 12px;font-size:13.5px;color:var(--muted);margin:10px 0 4px}
 .auth-benefits b{color:var(--ink)}
-@media(max-width:980px){.grid2,.grid3,.feat-grid{grid-template-columns:minmax(0,1fr)}.hero-stats{grid-template-columns:1fr 1fr}.engine-pill{display:none}nav.tabs{top:64px}.tabs-in{flex-wrap:nowrap;border-radius:20px}.tabbtn{flex:0 0 auto;min-width:max-content;white-space:nowrap;line-height:1.45;font-size:12.5px;padding:7px 10px}nav.tabs{position:static}.top-nav{order:3;width:100%;justify-content:center}}
+@media(max-width:980px){.grid2,.grid3,.feat-grid{grid-template-columns:minmax(0,1fr)}.hero-stats{grid-template-columns:1fr 1fr}.engine-pill{display:none}nav.tabs{top:64px}.tabs-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:20px}.tabbtn{min-width:0;white-space:normal;line-height:1.45;font-size:12px;padding:7px 6px}nav.tabs{position:static}.top-nav{order:3;width:100%;justify-content:center}}
 
 /* Mobile header and navigation: keep essential actions visible without crowding. */
 @media(max-width:720px){
