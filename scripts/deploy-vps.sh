@@ -17,6 +17,8 @@ if ! command -v docker >/dev/null 2>&1; then
   sudo usermod -aG docker "$USER" || true
 fi
 if docker compose version >/dev/null 2>&1; then DC="docker compose"; else DC="docker-compose"; fi
+# fresh sessions may lack docker group membership yet — fall back to sudo
+if ! docker info >/dev/null 2>&1; then DC="sudo $DC"; fi
 
 echo "==> .env"
 if [ ! -f .env ]; then
