@@ -538,6 +538,14 @@
     ['expParty', 'expInvoice', 'expDesc', 'expNet', 'expDue'].forEach(id => $(id).value = '');
     toast2('تم تسجيل المصروف');
   });
+  onEv('expSample', 'click', () => {
+    const set = (id, v) => { const el = $(id); if (el) el.value = v; };
+    set('expDate', todayStr()); set('expParty', 'مؤسسة الخليج للتجارة'); set('expInvoice', 'BILL-1001');
+    set('expDesc', 'مواد خام — مثال تجريبي'); set('expNet', '3000'); set('expRate', '15'); set('expKind', 'deductible');
+    set('expCat', 'مواد وبضائع'); set('expBranch', 'الفرع الرئيسي'); set('expStatus', 'غير مدفوعة');
+    const add = $('expAdd'); if (add) add.click();
+    toast2('أُضيف مصروف مثال — عدّل الحقول أو احذفه من الجدول بالأسفل');
+  });
   onEv('expFillReturn', 'click', () => {
     const ded = expenses.filter(e => e.kind === 'deductible' && e.rate === 15);
     const sum = r2(ded.reduce((a, e) => a + e.net, 0));

@@ -207,9 +207,8 @@ a.feat-card:hover{transform:translateY(-2px);border-color:var(--teal);box-shadow
   .top-nav a{padding:5px 10px;font-size:12.5px}
   .public-page .topbar-in{flex-wrap:wrap}
   nav.tabs{padding:6px 0 3px}
-  .tabs-in{overflow-x:auto;overflow-y:hidden;border-radius:15px;padding:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .tabs-in::-webkit-scrollbar{display:none}
-  .tabbtn{flex:0 0 auto;min-width:unset;padding:7px 11px;font-size:12.5px}
+  .tabs-in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;border-radius:16px;padding:4px}
+  .tabbtn{min-width:0;padding:7px 2px;font-size:11.5px;line-height:1.45;white-space:normal}
   .page-head{padding:8px 2px 2px}
   .page-head h1{font-size:23px;line-height:1.45}
   .page-head p{font-size:13px;line-height:1.65}

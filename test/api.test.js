@@ -268,6 +268,22 @@ test('tools hub links to standalone sub-pages, each with only its own tool', asy
   assert.equal(unknown.status, 404, 'unknown tool slug is 404');
 });
 
+test('correction guide follows ZATCA guideline (May 2026, sec. 5) and home states independence honestly', async () => {
+  const guide = await (await rawGet('/app/guide')).text();
+  assert.ok(!guide.includes('ما لا يتجاوز 5,000 ريال يُسوَّى'), 'old flat 5,000 rule removed from guide');
+  for (const needle of ['أقل من 15,000 ريال', '15,000 ريال فأكثر', '20 يوماً', 'لا يجوز المقاصة', '5.3.1', '5.4', 'مايو 2026', 'zatca.gov.sa']) {
+    assert.ok(guide.includes(needle), 'guide mentions: ' + needle);
+  }
+  const ret = await (await rawGet('/app/return')).text();
+  assert.ok(!ret.includes('ما لا يتجاوز 5,000 ريال'), 'old 5,000 rule removed from return page');
+  assert.ok(ret.includes('15,000'), 'return page cites the 15,000 cases');
+  const home = await (await rawGet('/')).text();
+  assert.ok(!home.includes('الربط والتكامل (فاتورة)'), 'home no longer implies live Fatoora integration');
+  for (const needle of ['مستقل تماماً', 'لا نرسل إليها شيئاً', 'لا تغادر جهازك']) {
+    assert.ok(home.includes(needle), 'home clarifies: ' + needle);
+  }
+});
+
 test('page redirects: /app, /index.html, guest /app/account', async () => {
   const app = await rawGet('/app');
   assert.equal(app.status, 302);
