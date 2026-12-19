@@ -32,12 +32,12 @@ mkdir -p data
 
 echo "==> Caddyfile"
 if [ -n "$DOMAIN" ]; then
-  sed -i "s/^vat\.example\.com.*/$DOMAIN {/" Caddyfile
+  sed -i "s|^[^#].* {|${DOMAIN} {|" Caddyfile
   echo "Domain set to $DOMAIN (point its DNS A record to this server)."
 else
   echo "No domain given — Caddy HTTPS stays off; app listens on 127.0.0.1:3000."
   # keep caddy from failing certificate attempts for the placeholder domain
-  sed -i "s/^vat\.example\.com.*/localhost {/" Caddyfile
+  sed -i "s|^[^#].* {|localhost {|" Caddyfile
 fi
 
 echo "==> Build & start ($DC)"

@@ -2,7 +2,7 @@
 # Caddy obtains/renews the HTTPS certificate automatically (Let's Encrypt).
 # If you have NO domain yet, use a Cloudflare Tunnel instead and delete the
 # caddy service from docker-compose.yml — see docs/ORACLE-FREE.md.
-vat.example.com {
+vatadvisor.duckdns.org {
 	encode gzip zstd
 	reverse_proxy app:3000
 }
