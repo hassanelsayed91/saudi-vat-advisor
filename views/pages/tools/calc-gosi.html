@@ -1,0 +1,17 @@
+<div class="card">
+<h3>حاسبة التأمينات الاجتماعية GOSI</h3>
+      <label>جنسية الموظف</label><select id="gosiNat"><option value="saudi">سعودي</option><option value="expat">مقيم (غير سعودي)</option></select>
+      <label>النظام</label>
+      <select id="gosiSys">
+        <option value="old">القائم — مسجل قبل يوليو 2024</option>
+        <option value="n2025">المستجد — يوليو 2025</option>
+        <option value="n2026" selected>المستجد — يوليو 2026 (الحالي)</option>
+        <option value="n2027">المستجد — يوليو 2027</option>
+        <option value="n2028">المستجد — يوليو 2028</option>
+      </select>
+      <label>الراتب الأساسي</label><input id="gosiBasic" type="number" min="0" step="any">
+      <label>بدل السكن</label><input id="gosiHouse" type="number" min="0" step="any">
+      <div id="gosiOut"></div>
+      <div class="help">الأجر الخاضع = الأساسي + السكن فقط، بحد أعلى 45,000 ريال. المقيم: أخطار مهنية 2% على صاحب العمل فقط.</div>
+
+</div>

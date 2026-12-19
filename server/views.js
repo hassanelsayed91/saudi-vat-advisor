@@ -101,6 +101,67 @@ const PANELS = [
 ];
 const PANEL_MAP = Object.fromEntries(PANELS.map(p => [p.key, p]));
 
+/* Tools sub-pages: /app/tools is a hub; each tool lives on its own page
+   (the landing page promises exactly that). Scripts load only what the
+   tool needs — tools.js itself is null-safe on pages without its fields. */
+const TOOLS_SUBPAGES = {
+  'generator': {
+    title: 'مولّد الفواتير والمستندات',
+    desc: 'فاتورة ضريبية أو عرض سعر أو إشعار — بضريبة محسوبة تلقائياً ورمز QR بتقنية ZATCA TLV، جاهزة للطباعة/PDF والحفظ في حسابك، مع سجل المستندات الصادرة.',
+    scripts: ['/assets/js/vendor/qrcode.min.js', '/assets/js/tools.js'],
+  },
+  'vouchers': {
+    title: 'سندات القبض والصرف',
+    desc: 'سند رسمي بالمبلغ مكتوباً بالحروف تلقائياً (تفقيط) بالريال والهللة — للحفظ والطباعة.',
+    scripts: ['/assets/js/tools.js'],
+  },
+  'qr-reader': {
+    title: 'قارئ رمز QR للفاتورة الإلكترونية',
+    desc: 'امسح QR فاتورة ZATCA بالكاميرا أو ارفع صورة/ملف PDF — نفك ترميز TLV ونعرض بيانات البائع والرقم الضريبي والإجمالي والضريبة مع فحوص الاتساق.',
+    scripts: ['/assets/js/vendor/jsQR.min.js', '/assets/js/vendor/pdf.min.js', '/assets/js/tools.js'],
+  },
+  'expenses': {
+    title: 'سجل المصروفات وفواتير الموردين',
+    desc: 'سجّل مشترياتك مصنّفة حسب النوع والفرع/مركز التكلفة، مع تمييز الضريبة القابلة للخصم من المحظورة — ثم انقل القابلة للخصم بنقرة إلى مشتريات إقرارك.',
+    scripts: ['/assets/js/tools.js'],
+  },
+  'bank-match': {
+    title: 'المطابقة البنكية المبسطة',
+    desc: 'ارفع كشف البنك (Excel/CSV) وسيُطابَق تلقائياً مع مصروفاتك ومستنداتك بالمبلغ (±1 ريال) وتقارب التاريخ (≤10 أيام) — مع إظهار غير المطابق من الجانبين.',
+    scripts: ['/assets/js/vendor/xlsx.full.min.js', '/assets/js/tools.js'],
+  },
+  'calc-percent': {
+    title: 'حاسبة النسبة والخصم والهامش',
+    desc: 'احسب أي نسبة من مبلغ، والزيادة والنقص بالنسبة، وهامش ربحك من سعر البيع والتكلفة.',
+    scripts: ['/assets/js/tools.js'],
+  },
+  'calc-discount': {
+    title: 'حاسبة الخصم',
+    desc: 'السعر بعد الخصم — مع خيار إظهار السعر شاملاً ضريبة 15% بعد الخصم.',
+    scripts: ['/assets/js/tools.js'],
+  },
+  'calc-zakat': {
+    title: 'حاسبة الزكاة',
+    desc: 'زكاة المال الخاضع مع تقدير النصاب على أساس سعر الذهب ومقارنة المعدل الربعي والمعدل بالحول الهجري/الميلادي.',
+    scripts: ['/assets/js/tools.js'],
+  },
+  'calc-gosi': {
+    title: 'حاسبة التأمينات الاجتماعية GOSI',
+    desc: 'اشتراكات الموظف وصاحب العمل حسب الجنسية والنظام (القائم/المستجد) مع الحد الأعلى للأجر الخاضع 45,000 ريال.',
+    scripts: ['/assets/js/tools.js'],
+  },
+  'calc-eosb': {
+    title: 'حاسبة مكافأة نهاية الخدمة',
+    desc: 'مستحقات إنهاء الخدمة حسب مدة الخدمة وآخر أجر شامل وسبب الانتهاء.',
+    scripts: ['/assets/js/tools.js'],
+  },
+  'calc-penalties': {
+    title: 'حاسبة غرامات ZATCA',
+    desc: 'تقدير غرامات السداد المتأخر والتسجيل المتأخر والإقرار المتأخر وغير الصحيح والتهرب ومخالفات الفوترة الإلكترونية «فاتورة».',
+    scripts: ['/assets/js/tools.js'],
+  },
+};
+
 /* ---------------- public pages ---------------- */
 const PUBLIC_PAGES = {
   '/': {
@@ -245,6 +306,35 @@ function renderApp(panelKey) {
   });
 }
 
+function renderToolPage(slug) {
+  const t = TOOLS_SUBPAGES[slug];
+  const content = `<main class="wrap" id="appMain">
+  <div class="page-head no-print">
+    <div>
+      <h1>${esc(t.title)}</h1>
+      <p>${esc(t.desc)}</p>
+    </div>
+  </div>
+  <div id="guestBanner" class="guest-banner no-print" hidden></div>
+  <p style="margin:10px 0 0"><a class="btn btn-sm" href="/app/tools">← كل الأدوات والمستندات</a></p>
+  <section class="panel active" id="panel-tools">
+${loadView('pages/tools/' + slug + '.html')}
+  </section>
+</main>`;
+  return layout({
+    title: `${t.title} — مستشار ضريبة القيمة المضافة السعودية`,
+    description: t.desc,
+    page: 'app',
+    panel: 'tools',
+    bodyClass: 'app-page',
+    header: appHeader(),
+    nav: appNav('tools'),
+    content,
+    scripts: t.scripts || [],
+    noindex: true,
+  });
+}
+
 function renderNotFound() {
   return layout({
     title: 'الصفحة غير موجودة — مستشار ضريبة القيمة المضافة',
@@ -295,6 +385,12 @@ function route(req, res, url, ctx) {
   if (pathname === '/index.html') { redirect(res, 301, '/'); return true; }
   if (pathname === '/app') { redirect(res, 302, '/app/profile'); return true; }
 
+  const toolMatch = pathname.match(/^\/app\/tools\/([a-z-]+)$/);
+  if (toolMatch && TOOLS_SUBPAGES[toolMatch[1]]) {
+    sendHtml(req, res, 200, renderToolPage(toolMatch[1]));
+    return true;
+  }
+
   const appMatch = pathname.match(/^\/app\/([a-z]+)$/);
   if (appMatch && PANEL_MAP[appMatch[1]]) {
     const key = appMatch[1];
@@ -324,4 +420,4 @@ function notFound(req, res) {
   sendHtml(req, res, 404, renderNotFound());
 }
 
-module.exports = { route, notFound, PANELS, PANEL_MAP, PUBLIC_PAGES };
+module.exports = { route, notFound, PANELS, PANEL_MAP, TOOLS_SUBPAGES, PUBLIC_PAGES };

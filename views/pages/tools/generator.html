@@ -1,0 +1,50 @@
+<div class="card print-doc-card" id="genCard">
+    <h2>مولّد الفواتير وعروض الأسعار والإشعارات</h2>
+    <p class="sub">فاتورة ضريبية (B2B/مبسطة)، إشعار دائن/مدين، أو عرض سعر — بضريبة محسوبة تلقائياً ورمز QR بتقنية ZATCA TLV، جاهزة للطباعة/PDF والحفظ في حسابك.</p>
+    <div class="grid2">
+      <div>
+        <label>نوع المستند</label>
+        <select id="genType">
+          <option value="invoice">فاتورة ضريبية (B2B)</option>
+          <option value="simplified">فاتورة ضريبية مبسطة (B2C)</option>
+          <option value="credit">إشعار دائن (مرتجع)</option>
+          <option value="debit">إشعار مدين</option>
+          <option value="quote">عرض سعر</option>
+        </select>
+        <label>اسم البائع / منشأتك</label><input id="genSeller" placeholder="اسم المنشأة">
+        <label>الرقم الضريبي للبائع (15 رقماً)</label><input id="genSellerVat" maxlength="15" inputmode="numeric" placeholder="3xxxxxxxxxxxxx">
+        <label>الفرع / مركز التكلفة</label><input id="genBranch" placeholder="الفرع الرئيسي">
+        <label>رقم المستند</label><input id="genNo">
+        <div id="genRefRow" style="display:none"><label>مرجع الفاتورة الأصلية (للإشعارات)</label><input id="genRef" placeholder="INV-xxxx"></div>
+      </div>
+      <div>
+        <label>اسم المشتري</label><input id="genBuyer" placeholder="اسم العميل/المشتري">
+        <label>الرقم الضريبي للمشتري (B2B)</label><input id="genBuyerVat" maxlength="15" inputmode="numeric">
+        <label>عنوان المشتري</label><input id="genBuyerAddr">
+        <label>تاريخ الإصدار</label><input id="genDate" type="date">
+        <label>تاريخ الاستحقاق / صلاحية العرض</label><input id="genDue" type="date">
+        <label>حالة المستند</label>
+        <select id="genStatus"><option>مسودة</option><option>مرسلة</option><option>مدفوعة</option><option>ملغاة</option></select>
+      </div>
+    </div>
+    <label>بنود الفاتورة</label>
+    <div id="genItems" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="row">
+      <button class="btn btn-sm" id="genAddItem" type="button">+ إضافة بند</button>
+      <button class="btn btn-sm" id="genSample" type="button">فاتورة مثال</button>
+      <button class="btn btn-sm" id="genToInvoice" type="button">تحويل عرض السعر إلى فاتورة</button>
+    </div>
+    <label>ملاحظات / شروط الدفع</label><input id="genNotes" placeholder="الدفع خلال 30 يوماً — شكراً لتعاملكم">
+    <div class="row">
+      <button class="btn btn-primary" id="genSave">حفظ المستند</button>
+      <button class="btn" id="genPrint">طباعة / حفظ PDF</button>
+    </div>
+    <div id="genPreview" style="margin-top:20px;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--card)"></div>
+  </div>
+
+  <div id="docsAlert" style="margin-top:16px"></div>
+  <div class="card" style="margin-top:16px">
+    <h3>سجل المستندات الصادرة</h3>
+    <p class="sub">تابع الحالات والاستحقاقات — تظهر التنبيهات تلقائياً للمستندات غير المدفوعة المتجاوزة لموعدها.</p>
+    <div id="docsList"></div>
+  </div>

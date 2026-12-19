@@ -233,6 +233,41 @@ test('each workspace panel is its own /app/<panel> page with noindex and its own
   }
 });
 
+test('tools hub links to standalone sub-pages, each with only its own tool', async () => {
+  const slugs = ['generator', 'vouchers', 'qr-reader', 'expenses', 'bank-match', 'calc-percent', 'calc-discount', 'calc-zakat', 'calc-gosi', 'calc-eosb', 'calc-penalties'];
+  const hub = await (await rawGet('/app/tools')).text();
+  assert.ok(hub.includes('<section class="panel active" id="panel-tools">'), 'hub keeps tools panel');
+  for (const s of slugs) assert.ok(hub.includes(`href="/app/tools/${s}"`), 'hub links to /app/tools/' + s);
+  assert.ok(!hub.includes('id="genCard"'), 'hub itself has no bundled generator');
+  const mustHave = { generator: 'id="genCard"', vouchers: 'id="vchPrintCard"', 'qr-reader': 'id="qrVideo"', expenses: 'id="expAdd"', 'bank-match': 'id="recFile"', 'calc-percent': 'id="pctBase"', 'calc-discount': 'id="dscPrice"', 'calc-zakat': 'id="zkAmount"', 'calc-gosi': 'id="gosiBasic"', 'calc-eosb': 'id="eosStart"', 'calc-penalties': 'id="penTax"' };
+  const mustNotHave = { generator: 'id="zkAmount"', 'calc-zakat': 'id="genType"', 'qr-reader': 'id="genCard"', expenses: 'id="qrVideo"' };
+  for (const s of slugs) {
+    const res = await rawGet('/app/tools/' + s);
+    assert.equal(res.status, 200, s);
+    assert.match(res.headers.get('content-security-policy'), /script-src 'self'/, s);
+    const html = await res.text();
+    assert.match(html, /<meta name="robots" content="noindex,nofollow">/, s + ' noindex');
+    assert.equal((html.match(/<section\b/g) || []).length, 1, s + ' renders exactly one section');
+    assert.ok(html.includes('<section class="panel active" id="panel-tools">'), s + ' panel-tools section');
+    assert.ok(html.includes('class="tabbtn active" href="/app/tools"'), s + ' nav marks tools active');
+    assert.ok(html.includes('href="/app/tools"'), s + ' has back link to hub');
+    assert.ok(html.includes(mustHave[s]), s + ' contains its own tool markup ' + mustHave[s]);
+    if (mustNotHave[s]) assert.ok(!html.includes(mustNotHave[s]), s + ' must not bundle other tools');
+    assert.ok(/\/assets\/js\/tools\.js\?v=/.test(html), s + ' loads tools.js');
+    assert.ok(!/\son[a-z]+\s*=/i.test(html), s + ' has no inline handlers');
+    assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(html), s + ' has no inline scripts');
+  }
+  const gen = await (await rawGet('/app/tools/generator')).text();
+  assert.ok(gen.includes('/assets/js/vendor/qrcode.min.js'), 'generator loads qrcode lib');
+  assert.ok(!gen.includes('/assets/js/vendor/jsQR.min.js'), 'generator does not load jsQR');
+  const qr = await (await rawGet('/app/tools/qr-reader')).text();
+  assert.ok(qr.includes('/assets/js/vendor/jsQR.min.js'), 'qr-reader loads jsQR');
+  const bank = await (await rawGet('/app/tools/bank-match')).text();
+  assert.ok(bank.includes('/assets/js/vendor/xlsx.full.min.js'), 'bank-match loads SheetJS');
+  const unknown = await rawGet('/app/tools/nope');
+  assert.equal(unknown.status, 404, 'unknown tool slug is 404');
+});
+
 test('page redirects: /app, /index.html, guest /app/account', async () => {
   const app = await rawGet('/app');
   assert.equal(app.status, 302);
@@ -420,6 +455,19 @@ test('records: create, list, limit validation and plan counters', async () => {
 test('non-JSON content type is rejected with 415 (CSRF defence)', async () => {
   const r = await owner.call('/api/records', { method: 'POST', body: 'type=return', headers: { 'content-type': 'text/plain' } });
   assert.equal(r.status, 415);
+});
+
+test('malformed JSON and malformed cookies return controlled responses', async () => {
+  const res = await fetch(BASE + '/api/auth/login', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: '{',
+  });
+  assert.equal(res.status, 400);
+  const c = client();
+  const malformedCookie = await c.call('/api/auth/me', { headers: { cookie: 'vat_session=%ZZ' } });
+  assert.equal(malformedCookie.status, 200);
+  assert.equal(malformedCookie.data.user, null);
 });
 
 test('team: invite by e-mail links on registration, viewer is read-only', async () => {

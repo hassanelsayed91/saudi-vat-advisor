@@ -70,7 +70,7 @@
     if (currentUser) { el.hidden = true; el.innerHTML = ''; return; }
     const next = currentNext();
     el.hidden = false;
-    el.innerHTML = `<span><b>وضع الزائر:</b> بياناتك محفوظة على جهازك فقط. سجّل الدخول لحفظ شركاتك وإقراراتك سحابياً ومزامنتها بين أجهزتك.</span>
+    el.innerHTML = `<span><b>وضع الزائر:</b> بياناتك محفوظة على هذا الجهاز — سجّل الدخول للمزامنة السحابية وحفظ الشركات والإقرارات.</span>
       <span class="guest-actions"><a class="btn btn-sm" href="${loginUrl(next)}">تسجيل الدخول</a><a class="btn btn-sm btn-primary" href="${registerUrl(next)}">إنشاء حساب مجاني</a></span>`;
   }
 

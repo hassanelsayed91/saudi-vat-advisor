@@ -10,6 +10,7 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const todayStr = () => new Date().toISOString().slice(0, 10);
   function toast2(m) { if (typeof toast === 'function') toast(m); else alert(m); }
+  const onEv = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
   function track(type, title, payload) { window.dispatchEvent(new CustomEvent('vat:' + type, { detail: { title, ...payload } })); }
 
   /* ============ Arabic amount in words (tafqeet) ============ */
@@ -110,9 +111,14 @@
   }
   let lastGenTotals = { net: 0, vat: 0, gross: 0 };
   function renderGen() {
+    if (!$('genPreview') || !$('genType')) return;
     const type = $('genType').value;
     const items = genItemsData();
     const t = totalsOf(items); lastGenTotals = t;
+    if (!items.some(it => (it.desc || '').trim() || it.price > 0) && !$('genSeller').value.trim() && !$('genBuyer').value.trim()) {
+      $('genPreview').innerHTML = '<div style="text-align:center;padding:26px 12px;border:2px dashed var(--line-strong);border-radius:14px;color:var(--muted)"><div style="font-size:30px;margin-bottom:6px">🧾</div><b style="color:var(--ink);font-size:16px">لم تبدأ بعد — المعاينة فارغة</b><div class="help" style="margin-top:4px">املأ بيانات المستند وأضف بنداً واحداً على الأقل لتظهر الفاتورة هنا، أو اضغط «فاتورة مثال» للتجربة فوراً.</div></div>';
+      return;
+    }
     const isQuote = type === 'quote';
     const rows = items.length ? items.map((it, i) => `<tr><td>${i + 1}</td><td>${esc(it.desc)}</td><td class="num">${it.qty}</td><td class="num">${fmt(it.price)}</td><td class="num">${it.rate}%</td><td class="num">${fmt(it.net)}</td><td class="num">${fmt(it.vat)}</td><td class="num">${fmt(it.net + it.vat)}</td></tr>`).join('')
       : '<tr><td colspan="8" style="text-align:center;color:var(--muted)">أضف بنوداً للفاتورة من نموذج الإدخال</td></tr>';
@@ -156,6 +162,7 @@
       <div class="note"><b>المبلغ كتابةً:</b> ${tafqeet(t.gross)}</div>`;
   }
   function addGenItem(desc = '', qty = 1, price = '', rate = 15) {
+    if (!$('genItems')) return;
     const row = document.createElement('div');
     row.className = 'gen-item';
     row.innerHTML = `
@@ -171,24 +178,24 @@
     $('genItems').appendChild(row);
     row.querySelectorAll('input,select').forEach(el => el.addEventListener('input', renderGen));
   }
-  $('genAddItem').addEventListener('click', () => { addGenItem(); renderGen(); });
+  onEv('genAddItem', 'click', () => { addGenItem(); renderGen(); });
   ['genType', 'genSeller', 'genSellerVat', 'genBuyer', 'genBuyerVat', 'genBuyerAddr', 'genNo', 'genDate', 'genDue', 'genBranch', 'genRef', 'genNotes']
     .forEach(id => { const el = $(id); if (el) el.addEventListener('input', renderGen); el && el.addEventListener('change', renderGen); });
-  $('genType').addEventListener('change', () => { $('genRefRow').style.display = ['credit', 'debit'].includes($('genType').value) ? '' : 'none'; });
+  onEv('genType', 'change', () => { const rr = $('genRefRow'); if (rr) rr.style.display = ['credit', 'debit'].includes($('genType').value) ? '' : 'none'; });
 
   function printDoc() {
     document.body.classList.add('print-doc');
     window.print();
     setTimeout(() => document.body.classList.remove('print-doc'), 800);
   }
-  $('genPrint').addEventListener('click', () => { renderGen(); printDoc(); });
-  $('genToInvoice').addEventListener('click', () => {
+  onEv('genPrint', 'click', () => { renderGen(); printDoc(); });
+  onEv('genToInvoice', 'click', () => {
     if ($('genType').value !== 'quote') { toast2('حوّل نوع المستند إلى «عرض سعر» أولاً'); return; }
     $('genType').value = 'invoice'; $('genType').dispatchEvent(new Event('change'));
     $('genNo').value = 'INV-' + (genCounter++);
     renderGen(); toast2('تم تحويل العرض إلى فاتورة ضريبية برقم جديد');
   });
-  $('genSave').addEventListener('click', () => {
+  onEv('genSave', 'click', () => {
     const items = genItemsData(); const t = totalsOf(items);
     if (!items.length) { toast2('أضف بنداً واحداً على الأقل قبل الحفظ'); return; }
     const doc = {
@@ -202,7 +209,7 @@
     track('doc', doc.title, { kind: doc.kind, no: doc.no, gross: t.gross, due: doc.due, status: doc.status });
     toast2('تم حفظ المستند في سجلاتك');
   });
-  $('genSample').addEventListener('click', () => {
+  onEv('genSample', 'click', () => {
     $('genType').value = 'invoice'; $('genType').dispatchEvent(new Event('change'));
     $('genSeller').value = savedValue('coName') || '';
     $('genSellerVat').value = savedValue('coVat') || '310122393500003'; // demo VAT so the sample QR renders — replace with your own
@@ -217,7 +224,12 @@
 
   /* ---- vouchers ---- */
   function renderVoucher() {
+    if (!$('vchPreview') || !$('vchAmount')) return;
     const amt = +$('vchAmount').value || 0;
+    if (!amt && !$('vchParty').value.trim() && !$('vchDesc').value.trim()) {
+      $('vchPreview').innerHTML = '<div style="text-align:center;padding:22px 12px;border:2px dashed var(--line-strong);border-radius:14px;color:var(--muted)"><b style="color:var(--ink)">معاينة السند فارغة</b><div class="help" style="margin-top:4px">أدخل الطرف والمبلغ ليظهر السند مكتوباً بالحروف هنا.</div></div>';
+      return;
+    }
     const isIn = $('vchType').value === 'in';
     $('vchPreview').innerHTML = `
       <div style="text-align:center;border-bottom:2px solid var(--line);padding-bottom:10px;margin-bottom:12px">
@@ -234,8 +246,8 @@
         <span>توقيع المستلم: ....................</span><span>توقيع المحاسب: ....................</span><span>اعتماد الإدارة: ....................</span>
       </div>`;
   }
-  ['vchType', 'vchParty', 'vchAmount', 'vchDate', 'vchMethod', 'vchRef', 'vchDesc'].forEach(id => $(id).addEventListener('input', renderVoucher));
-  $('vchSave').addEventListener('click', () => {
+  ['vchType', 'vchParty', 'vchAmount', 'vchDate', 'vchMethod', 'vchRef', 'vchDesc'].forEach(id => on(id, renderVoucher));
+  onEv('vchSave', 'click', () => {
     const amt = +$('vchAmount').value || 0; if (!amt) { toast2('أدخل المبلغ أولاً'); return; }
     const doc = {
       id: 'd' + Date.now(), kind: $('vchType').value === 'in' ? 'voucher-in' : 'voucher-out',
@@ -248,7 +260,7 @@
     track('doc', doc.title, { kind: doc.kind, gross: amt });
     toast2('تم حفظ السند');
   });
-  $('vchPrint').addEventListener('click', () => {
+  onEv('vchPrint', 'click', () => {
     const card = $('vchPrintCard');
     document.body.classList.add('print-voucher');
     card.classList.add('print-doc-card');
@@ -260,7 +272,7 @@
   function renderDocs() {
     const wrap = $('docsList'); if (!wrap) return;
     const overdue = docs.filter(d => d.due && d.status !== 'مدفوعة' && d.status !== 'ملغاة' && ['invoice', 'simplified', 'debit'].includes(d.kind) && new Date(d.due) < new Date(todayStr()));
-    $('docsAlert').innerHTML = overdue.length ? `<div class="result warn" style="margin-top:0"><b>تنبيه:</b> لديك ${overdue.length} مستند غير مدفوع تجاوز تاريخ استحقاقه (${overdue.map(d => esc(d.no)).join('، ')}).</div>` : '';
+    const _al = $('docsAlert'); if (_al) _al.innerHTML = overdue.length ? `<div class="result warn" style="margin-top:0"><b>تنبيه:</b> لديك ${overdue.length} مستند غير مدفوع تجاوز تاريخ استحقاقه (${overdue.map(d => esc(d.no)).join('، ')}).</div>` : '';
     if (!docs.length) { wrap.innerHTML = '<p class="sub">لا مستندات محفوظة بعد — أنشئ فاتورتك الأولى بالأعلى.</p>'; return; }
     wrap.innerHTML = '<table><tr><th>المستند</th><th>الطرف</th><th>الإجمالي</th><th>الاستحقاق</th><th>الحالة</th><th></th></tr>' +
       docs.map(d => `<tr>
@@ -339,7 +351,7 @@
     }
     return null;
   }
-  $('qrFile').addEventListener('change', async ev => {
+  onEv('qrFile', 'change', async ev => {
     const f = ev.target.files[0]; if (!f) return;
     try {
       const isPdf = (f.name.split('.').pop() || '').toLowerCase() === 'pdf';
@@ -348,7 +360,7 @@
       else $('qrOut').innerHTML = '<div class="result bad"><b>لم يتم العثور على رمز QR مقروء في الملف.</b> جرّب صورة أوضح بإضاءة أفضل، أو PDF يحتوي الرمز في صفحاته الأولى.</div>';
     } catch (e) { $('qrOut').innerHTML = `<div class="result bad"><b>${esc(e.message)}</b></div>`; }
   });
-  $('qrStart').addEventListener('click', async () => {
+  onEv('qrStart', 'click', async () => {
     try {
       qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
       const video = $('qrVideo'); video.srcObject = qrStream; video.style.display = ''; await video.play();
@@ -368,12 +380,13 @@
     if (qrStream) qrStream.getTracks().forEach(t => t.stop()); qrStream = null;
     const v = $('qrVideo'); if (v) { v.style.display = 'none'; v.srcObject = null; }
   }
-  $('qrStop').addEventListener('click', stopQrCam);
+  onEv('qrStop', 'click', stopQrCam);
 
   /* ============ Free calculators ============ */
   function on(id, fn) { const el = $(id); if (el) el.addEventListener('input', fn); }
   // percentage + margin
   function calcPct() {
+    if (!$('pctBase') || !$('pctVal')) return;
     const a = +$('pctBase').value || 0, p = +$('pctVal').value || 0;
     $('pctOutPart').textContent = fmt(a * p / 100) + ' ريال';
     $('pctOutInc').textContent = fmt(a * (1 + p / 100)) + ' ريال';
@@ -384,6 +397,7 @@
   ['pctBase', 'pctVal', 'pctPrice', 'pctCost'].forEach(id => on(id, calcPct));
   // discount
   function calcDisc() {
+    if (!$('dscPrice') || !$('dscPct')) return;
     const price = +$('dscPrice').value || 0, d = +$('dscPct').value || 0;
     const discAmt = r2(price * d / 100), after = r2(price - discAmt);
     $('dscOut').innerHTML = price > 0 ? `<div class="result">قيمة الخصم <b class="big num">${fmt(discAmt)}</b> ريال<br>السعر بعد الخصم (قبل الضريبة) <b class="num">${fmt(after)}</b> ريال${$('dscVat').checked ? `<br>مع ضريبة 15%: <b class="num">${fmt(after * 1.15)}</b> ريال شامل الضريبة (الضريبة ${fmt(after * 0.15)})` : ''}</div>` : '<div class="result">أدخل السعر ونسبة الخصم.</div>';
@@ -391,6 +405,7 @@
   ['dscPrice', 'dscPct', 'dscVat'].forEach(id => on(id, calcDisc));
   // zakat
   function calcZakat() {
+    if (!$('zkAmount')) return;
     const amt = +$('zkAmount').value || 0, gold = +$('zkGold').value || 0, rate = +$('zkRate').value || 2.5;
     const nisab = gold > 0 ? r2(85 * gold) : null;
     if (!amt) { $('zkOut').innerHTML = '<div class="result">أدخل المبلغ الخاضع للزكاة (بعد حولان الحول).</div>'; return; }
@@ -401,6 +416,7 @@
   // GOSI
   const GOSI_RATES = { old: [9.75, 11.75], n2025: [10.25, 12.25], n2026: [10.75, 12.75], n2027: [11.25, 13.25], n2028: [11.75, 13.75] };
   function calcGosi() {
+    if (!$('gosiBasic')) return;
     const nat = $('gosiNat').value, sys = $('gosiSys').value;
     let wage = (+$('gosiBasic').value || 0) + (+$('gosiHouse').value || 0);
     wage = Math.min(wage, 45000);
@@ -417,6 +433,7 @@
   ['gosiNat', 'gosiSys', 'gosiBasic', 'gosiHouse'].forEach(id => on(id, calcGosi));
   // end of service
   function calcEos() {
+    if (!$('eosStart')) return;
     const s = $('eosStart').value, e = $('eosEnd').value, sal = +$('eosSalary').value || 0, reason = $('eosReason').value;
     if (!s || !e || sal <= 0) { $('eosOut').innerHTML = '<div class="result">أدخل تاريخي البدء والانتهاء وآخر أجر شامل.</div>'; return; }
     const days = Math.max(0, (new Date(e) - new Date(s)) / 86400000);
@@ -437,6 +454,7 @@
   ['eosStart', 'eosEnd', 'eosSalary', 'eosReason'].forEach(id => on(id, calcEos));
   // ZATCA penalties
   function calcPen() {
+    if (!$('penTax') || !$('penType')) return;
     const type = $('penType').value, tax = +$('penTax').value || 0, months = Math.max(0, Math.ceil(+$('penMonths').value || 0)), goods = +$('penGoods').value || 0, repeat = $('penRepeat').checked;
     const x2 = repeat ? '، وقد تصل للضعف عند التكرار خلال 3 سنوات (حد أقصى محتمل بتقدير الهيئة)' : '';
     let html = '';
@@ -457,6 +475,7 @@
   function saveExp() { try { localStorage.setItem('vatExpensesV1', JSON.stringify(expenses)); } catch (e) {} }
   function expVatOf(e) { return r2(e.net * (e.rate || 0) / 100); }
   function renderExpTotals() {
+    if (!$('expTotals')) return;
     const tot = { net: 0, vatDed: 0, vatBlocked: 0, grossPaid: 0, grossUnpaid: 0 };
     const byCat = {}, byBranch = {};
     expenses.forEach(e => {
@@ -489,6 +508,7 @@
     renderExpList();
   }
   function renderExpList() {
+    if (!$('expList')) return;
     const f = $('expBranchFilter').value;
     const list = expenses.filter(e => !f || e.branch === f);
     if (!list.length) { $('expList').innerHTML = '<p class="sub">لا مصروفات مسجلة بعد — أضف أول مصروف أو فاتورة مورد بالأعلى.</p>'; return; }
@@ -504,8 +524,8 @@
     $('expList').querySelectorAll('[data-exp-status]').forEach(sel => sel.onchange = () => { const e = expenses.find(x => x.id === sel.dataset.expStatus); if (e) { e.status = sel.value; saveExp(); renderExpTotals(); } });
     $('expList').querySelectorAll('[data-exp-del]').forEach(b => b.onclick = () => { expenses = expenses.filter(x => x.id !== b.dataset.expDel); saveExp(); renderExpTotals(); });
   }
-  $('expBranchFilter').addEventListener('change', renderExpList);
-  $('expAdd').addEventListener('click', () => {
+  onEv('expBranchFilter', 'change', renderExpList);
+  onEv('expAdd', 'click', () => {
     const net = +$('expNet').value || 0;
     if (!net) { toast2('أدخل المبلغ قبل الضريبة للمصروف'); return; }
     const e = {
@@ -518,7 +538,7 @@
     ['expParty', 'expInvoice', 'expDesc', 'expNet', 'expDue'].forEach(id => $(id).value = '');
     toast2('تم تسجيل المصروف');
   });
-  $('expFillReturn').addEventListener('click', () => {
+  onEv('expFillReturn', 'click', () => {
     const ded = expenses.filter(e => e.kind === 'deductible' && e.rate === 15);
     const sum = r2(ded.reduce((a, e) => a + e.net, 0));
     const blocked = r2(expenses.filter(e => e.kind === 'blocked').reduce((a, e) => a + expVatOf(e), 0));
@@ -527,7 +547,7 @@
     // Return form lives on /app/return; hand the purchases value over.
     handoffTo('return', { ret_p15: sum || '' }, note);
   });
-  $('expCsv').addEventListener('click', () => {
+  onEv('expCsv', 'click', () => {
     const head = ['التاريخ', 'الطرف', 'رقم الفاتورة', 'البيان', 'قبل الضريبة', 'النسبة', 'الضريبة', 'التصنيف', 'الفرع', 'النوع', 'الحالة', 'الاستحقاق'];
     const rows = expenses.map(e => [e.date, e.party, e.invoice, e.desc, e.net, e.rate, expVatOf(e), e.category, e.branch, e.kind, e.status, e.due]);
     const csv = '\ufeff' + [head, ...rows].map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
@@ -535,7 +555,7 @@
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     a.download = 'سجل-المصروفات-وفواتير-الموردين.csv'; a.click(); URL.revokeObjectURL(a.href);
   });
-  $('expClear').addEventListener('click', () => { if (!expenses.length) return; expenses = []; saveExp(); renderExpTotals(); toast2('تم مسح سجل المصروفات'); });
+  onEv('expClear', 'click', () => { if (!expenses.length) return; expenses = []; saveExp(); renderExpTotals(); toast2('تم مسح سجل المصروفات'); });
 
   /* ============ Bank reconciliation (lite) ============ */
   function parseStatementRows(rows) {
@@ -576,7 +596,7 @@
     return out;
   }
   function normH(s) { return String(s ?? '').trim().toLowerCase().replace(/[ـ\s\-_()]/g, ''); }
-  $('recFile').addEventListener('change', async ev => {
+  onEv('recFile', 'change', async ev => {
     const f = ev.target.files[0]; if (!f) return;
     try {
       if (!window.XLSX) throw new Error('مكتبة Excel غير محمّلة.');
@@ -620,7 +640,7 @@
       ${unmatched.length ? `<h4>حركات بنكية بلا مقابل في سجلاتك (${unmatched.length})</h4><table>${unmatched.slice(0, 15).map(L => `<tr><td>${esc(L.desc)}</td><td class="num">${L.date ? L.date.toISOString().slice(0, 10) : ''}</td><td class="num">${fmt(L.amount)}</td></tr>`).join('')}</table>` : ''}
       ${leftExp.length ? `<div class="note">سجلاتك غير المطابقة بعد: ${leftExp.slice(0, 10).map(x => esc(x.label) + ' (' + fmt(x.amount) + ')').join(' · ')}</div>` : ''}`;
   }
-  $('recRun').addEventListener('click', () => {
+  onEv('recRun', 'click', () => {
     if (!expenses.length && !docs.length) { $('recOut').innerHTML = '<div class="result warn"><b>أضف مصروفات أو فواتير أولاً</b> في السجلات أعلاه أو مولّد المستندات، ثم ارفع كشف البنك.</div>'; return; }
     $('recOut').innerHTML = '<div class="result">ارفع كشف حساب البنك (Excel/CSV) من الزر أعلاه لبدء المطابقة الآلية مقابل مصروفاتك ومستنداتك المسجلة.</div>';
     $('recFile').click();
@@ -633,14 +653,14 @@
     if (v && $('genSellerVat') && !$('genSellerVat').value) $('genSellerVat').value = v;
   }
   function initTools() {
-    // Defaults only where the user has no saved value yet (core.js load() ran first).
-    if (!$('genDate').value) $('genDate').value = todayStr();
-    if (!$('vchDate').value) $('vchDate').value = todayStr();
-    if (!$('expDate').value) $('expDate').value = todayStr();
-    if (!$('genNo').value) $('genNo').value = 'INV-' + genCounter;
-    if (!$('genDue').value) { const due = new Date(); due.setDate(due.getDate() + 30); $('genDue').value = due.toISOString().slice(0, 10); }
+    const setIfEmpty = (id, v) => { const el = $(id); if (el && !el.value) el.value = v; };
+    setIfEmpty('genDate', todayStr());
+    setIfEmpty('vchDate', todayStr());
+    setIfEmpty('expDate', todayStr());
+    setIfEmpty('genNo', 'INV-' + genCounter);
+    if ($('genDue') && !$('genDue').value) { const due = new Date(); due.setDate(due.getDate() + 30); $('genDue').value = due.toISOString().slice(0, 10); }
     prefillGen();
-    if (!$('genItems').children.length) addGenItem('', 1, '', 15);
+    if ($('genItems') && !$('genItems').children.length) addGenItem('', 1, '', 15);
     renderGen(); renderVoucher(); renderDocs(); renderExpTotals();
     calcPct(); calcDisc(); calcZakat(); calcGosi(); calcEos(); calcPen();
   }

@@ -186,7 +186,53 @@ a.feat-card:hover{transform:translateY(-2px);border-color:var(--teal);box-shadow
 .auth-card .row{margin-top:14px}
 .auth-benefits{background:var(--track);border:1px solid var(--line);border-radius:12px;padding:10px 24px 10px 12px;font-size:13.5px;color:var(--muted);margin:10px 0 4px}
 .auth-benefits b{color:var(--ink)}
-@media(max-width:980px){.grid2,.grid3,.feat-grid{grid-template-columns:minmax(0,1fr)}.hero-stats{grid-template-columns:1fr 1fr}.engine-pill{display:none}nav.tabs{top:64px}.tabs-in{flex-wrap:wrap;border-radius:20px}.tabbtn{flex:1 1 19%;white-space:normal;line-height:1.45;font-size:12.5px;padding:6px 4px}nav.tabs{position:static}.top-nav{order:3;width:100%;justify-content:center}}
+@media(max-width:980px){.grid2,.grid3,.feat-grid{grid-template-columns:minmax(0,1fr)}.hero-stats{grid-template-columns:1fr 1fr}.engine-pill{display:none}nav.tabs{top:64px}.tabs-in{flex-wrap:nowrap;border-radius:20px}.tabbtn{flex:0 0 auto;min-width:max-content;white-space:nowrap;line-height:1.45;font-size:12.5px;padding:7px 10px}nav.tabs{position:static}.top-nav{order:3;width:100%;justify-content:center}}
+
+/* Mobile header and navigation: keep essential actions visible without crowding. */
+@media(max-width:720px){
+  .wrap{padding-inline:12px}
+  .topbar-in{gap:6px;padding:6px 0;flex-wrap:nowrap}
+  .brand{gap:7px;min-width:0}
+  .logo-img{width:36px;height:36px;border-radius:10px}
+  .brand-text{min-width:0}
+  .brand b{font-size:15.5px;white-space:nowrap}
+  .brand span.sub,.mini-badge,.engine-pill{display:none}
+  .top-actions{gap:5px;flex-wrap:nowrap}
+  .top-actions .btn,#printPageBtn,#authArea #openRegisterBtn{display:none}
+  .top-actions #authArea{display:flex}
+  .top-actions #authArea .btn{display:inline-flex}
+  .icon-btn{width:34px;height:34px}
+  .top-nav{order:3;width:100%;overflow-x:auto;justify-content:flex-start;border-radius:14px;padding:3px;scrollbar-width:none}
+  .top-nav::-webkit-scrollbar{display:none}
+  .top-nav a{padding:5px 10px;font-size:12.5px}
+  .public-page .topbar-in{flex-wrap:wrap}
+  nav.tabs{padding:6px 0 3px}
+  .tabs-in{overflow-x:auto;overflow-y:hidden;border-radius:15px;padding:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tabs-in::-webkit-scrollbar{display:none}
+  .tabbtn{flex:0 0 auto;min-width:unset;padding:7px 11px;font-size:12.5px}
+  .page-head{padding:8px 2px 2px}
+  .page-head h1{font-size:23px;line-height:1.45}
+  .page-head p{font-size:13px;line-height:1.65}
+  .guest-banner{align-items:center;padding:8px 10px;margin:8px 0 2px}
+  .guest-banner>span:first-child{flex:1 1 100%;font-size:12.5px;line-height:1.55}
+  .guest-banner>span:first-child b{display:inline}
+  .guest-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .guest-actions .btn{width:100%;padding-inline:8px}
+  main{padding:10px 0 28px}
+  .card{padding:14px;border-radius:14px}
+  .hero{padding:10px 0 2px}
+  .hero .wrap{padding:18px 14px 12px;border-radius:18px}
+  .hero-icon{width:42px;height:42px;margin-bottom:7px}
+  .hero h1{font-size:25px;line-height:1.45;margin-bottom:8px}
+  .hero p{font-size:13.5px;line-height:1.75}
+  .hero-stats{gap:8px;margin-top:12px;padding-top:10px}
+  .hstat b{font-size:18px}.hstat span{font-size:12px}
+  .section-head{margin:14px 0 10px}
+  .section-head h2{font-size:21px}
+  .cta-band{gap:10px}.cta-band .btn{width:100%}
+  footer{font-size:12.5px;line-height:1.8}
+  .foot-links{margin-inline-start:0}
+}
 /* wide tables scroll inside their card instead of widening the page (phones) */
 @media screen and (max-width:980px){table{display:block;width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}}
 /* Vertical sidebar tabs (desktop, app pages only) */

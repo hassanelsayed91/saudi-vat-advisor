@@ -1,0 +1,13 @@
+<div class="card">
+      <h3>قارئ رمز QR للفاتورة الإلكترونية</h3>
+      <p class="sub">امسح QR فاتورة ZATCA بالكاميرا أو ارفع صورة/ملف PDF — نفك ترميز TLV ونعرض بيانات البائع والرقم الضريبي والإجمالي والضريبة مع فحوص الاتساق.</p>
+      <video id="qrVideo" playsinline style="display:none;width:100%;border-radius:16px;border:1px solid var(--line)"></video>
+      <canvas id="qrCanvas" style="display:none"></canvas>
+      <div class="row">
+        <button class="btn btn-primary" id="qrStart">تشغيل الكاميرا للمسح</button>
+        <button class="btn" id="qrStop">إيقاف</button>
+      </div>
+      <label>أو ارفع صورة QR / فاتورة PDF</label>
+      <input type="file" id="qrFile" accept="image/*,.pdf">
+      <div id="qrOut" style="margin-top:10px"><div class="result" style="margin-top:0">بانتظار المسح أو الرفع.</div></div>
+    </div>

@@ -158,7 +158,9 @@ function cookies(req) {
   const out = {};
   (req.headers.cookie || '').split(';').forEach(part => {
     const [k, ...v] = part.trim().split('=');
-    if (k) out[k] = decodeURIComponent(v.join('='));
+    if (!k) return;
+    try { out[k] = decodeURIComponent(v.join('=')); }
+    catch (e) { out[k] = v.join('='); }
   });
   return out;
 }
@@ -176,6 +178,10 @@ function sessionUser(req) {
   }
   return null;
 }
+const secureCookieSuffix = () => IS_PROD ? '; Secure' : '';
+function clearSessionCookie(res) {
+  res.setHeader('Set-Cookie', `vat_session=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax${secureCookieSuffix()}`);
+}
 function startSession(res, u) {
   const token = crypto.randomBytes(32).toString('hex');
   const t = now();
@@ -183,8 +189,7 @@ function startSession(res, u) {
   u.sessions.push({ hash: sha256(token), expiresAt: t + SESSION_DAYS * 86400000 });
   if (u.sessions.length > MAX_SESSIONS_PER_USER) u.sessions = u.sessions.slice(-MAX_SESSIONS_PER_USER);
   saveDB();
-  const secure = IS_PROD ? '; Secure' : '';
-  res.setHeader('Set-Cookie', `vat_session=${token}; HttpOnly; Path=/; Max-Age=${SESSION_DAYS * 86400}; SameSite=Lax${secure}`);
+  res.setHeader('Set-Cookie', `vat_session=${token}; HttpOnly; Path=/; Max-Age=${SESSION_DAYS * 86400}; SameSite=Lax${secureCookieSuffix()}`);
 }
 function endSession(req) {
   const token = sessionToken(req);
@@ -281,6 +286,10 @@ function readBody(req) {
     req.on('error', reject);
   });
 }
+async function parseBody(req, res) {
+  try { return await readBody(req); }
+  catch (e) { sendJSON(res, e.status || 400, { error: e.message }); return null; }
+}
 function requireAdmin(req, res) {
   if (!ADMIN_TOKEN) { sendJSON(res, 503, { error: 'لوحة الإدارة غير مفعّلة — عيّن ADMIN_TOKEN في الخادم' }); return false; }
   if (!safeEqual(req.headers['x-admin-token'] || '', ADMIN_TOKEN)) { sendJSON(res, 401, { error: 'رمز الإدارة غير صحيح' }); return false; }
@@ -311,7 +320,8 @@ async function api(req, res, url) {
     const ip = clientIp(req);
     if (rateLimited('reg:' + ip, 10, 3600000)) return sendJSON(res, 429, { error: 'تم إنشاء حسابات كثيرة من هذا العنوان — حاول بعد قليل' });
     if (rateLimited('auth:' + ip, 20, 60000)) return sendJSON(res, 429, { error: 'محاولات كثيرة — انتظر دقيقة ثم حاول مجدداً' });
-    const b = await readBody(req).catch(() => ({}));
+    const b = await parseBody(req, res);
+    if (!b) return;
     const name = cleanStr(b.name, 120);
     const email = cleanStr(b.email, 160).toLowerCase();
     const pw = String(b.password || '');
@@ -344,7 +354,8 @@ async function api(req, res, url) {
   if (p === '/api/auth/login' && m === 'POST') {
     const ip = clientIp(req);
     if (rateLimited('auth:' + ip, 20, 60000)) return sendJSON(res, 429, { error: 'محاولات كثيرة — انتظر دقيقة ثم حاول مجدداً' });
-    const b = await readBody(req).catch(() => ({}));
+    const b = await parseBody(req, res);
+    if (!b) return;
     const email = cleanStr(b.email, 160).toLowerCase();
     const pw = String(b.password || '');
     const u = db.users.find(x => x.email === email);
@@ -355,7 +366,7 @@ async function api(req, res, url) {
 
   if (p === '/api/auth/logout' && m === 'POST') {
     endSession(req);
-    res.setHeader('Set-Cookie', 'vat_session=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax');
+    clearSessionCookie(res);
     return sendJSON(res, 200, { ok: true });
   }
 
@@ -372,7 +383,8 @@ async function api(req, res, url) {
   if (p === '/api/account/password' && m === 'POST') {
     const u = requireAuth(req, res); if (!u) return;
     if (rateLimited('pw:' + u.id, 10, 3600000)) return sendJSON(res, 429, { error: 'محاولات كثيرة — حاول لاحقاً' });
-    const b = await readBody(req).catch(() => ({}));
+    const b = await parseBody(req, res);
+    if (!b) return;
     if (!verifyPassword(String(b.currentPassword || ''), u.salt, u.passwordHash)) {
       return sendJSON(res, 403, { error: 'كلمة المرور الحالية غير صحيحة' });
     }
@@ -399,7 +411,8 @@ async function api(req, res, url) {
 
   if (p === '/api/account' && m === 'DELETE') {
     const u = requireAuth(req, res); if (!u) return;
-    const b = await readBody(req).catch(() => ({}));
+    const b = await parseBody(req, res);
+    if (!b) return;
     if (!verifyPassword(String(b.password || ''), u.salt, u.passwordHash)) {
       return sendJSON(res, 403, { error: 'أدخل كلمة المرور الحالية لتأكيد الحذف' });
     }
@@ -409,7 +422,7 @@ async function api(req, res, url) {
     db.companies.forEach(c => { c.members = (c.members || []).filter(x => x.userId !== u.id); });
     db.users = db.users.filter(x => x.id !== u.id);
     saveDB();
-    res.setHeader('Set-Cookie', 'vat_session=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax');
+    clearSessionCookie(res);
     return sendJSON(res, 200, { ok: true, deletedCompanies: ownedIds.length });
   }
 
@@ -420,7 +433,8 @@ async function api(req, res, url) {
   }
   if (p === '/api/companies' && m === 'POST') {
     const u = requireAuth(req, res); if (!u) return;
-    const b = await readBody(req).catch(() => ({}));
+    const b = await parseBody(req, res);
+    if (!b) return;
     const name = cleanStr(b.name, 160);
     if (!name) return sendJSON(res, 400, { error: 'أدخل اسم المنشأة' });
     const vat = digits(b.vat, 15);
@@ -463,7 +477,8 @@ async function api(req, res, url) {
     if (!co) return sendJSON(res, 404, { error: 'الشركة غير موجودة' });
     const myRole = companyRole(u, co);
     if (myRole !== 'owner' && myRole !== 'admin') return sendJSON(res, 403, { error: 'إدارة الفريق للمالك أو المشرف فقط' });
-    const b = await readBody(req).catch(() => ({}));
+    const b = await parseBody(req, res);
+    if (!b) return;
     const email = cleanStr(b.email, 160).toLowerCase();
     const role = ['admin', 'accountant', 'viewer'].includes(b.role) ? b.role : 'viewer';
     if (!isEmail(email)) return sendJSON(res, 400, { error: 'بريد العضو غير صحيح' });
@@ -516,7 +531,8 @@ async function api(req, res, url) {
   }
   if (p === '/api/records' && m === 'POST') {
     const u = requireAuth(req, res); if (!u) return;
-    const b = await readBody(req).catch(() => ({}));
+    const b = await parseBody(req, res);
+    if (!b) return;
     const type = b.type;
     if (!['return', 'invoice', 'letter', 'expense', 'doc'].includes(type)) return sendJSON(res, 400, { error: 'نوع سجل غير صالح' });
     const payload = b.payload && typeof b.payload === 'object' && !Array.isArray(b.payload) ? b.payload : {};
@@ -555,7 +571,8 @@ async function api(req, res, url) {
   /* ---- Billing: future gateway + activation codes today ---- */
   if (p === '/api/billing/checkout' && m === 'POST') {
     const u = requireAuth(req, res); if (!u) return;
-    const b = await readBody(req).catch(() => ({}));
+    const b = await parseBody(req, res);
+    if (!b) return;
     if (!PLANS[b.plan] || b.plan === 'free' || b.plan === 'trial') return sendJSON(res, 400, { error: 'باقة غير صالحة للشراء' });
     // TODO(future): create a checkout session with Moyasar / Stripe / HyperPay
     // and activate the plan only from a verified webhook.
@@ -567,7 +584,8 @@ async function api(req, res, url) {
   if (p === '/api/billing/redeem' && m === 'POST') {
     const u = requireAuth(req, res); if (!u) return;
     if (rateLimited('redeem:' + u.id, 10, 3600000)) return sendJSON(res, 429, { error: 'محاولات كثيرة لتفعيل الأكواد — حاول لاحقاً' });
-    const b = await readBody(req).catch(() => ({}));
+    const b = await parseBody(req, res);
+    if (!b) return;
     const code = cleanStr(b.code, 64).toUpperCase();
     const rec = (db.codes || []).find(c => c.hash === sha256(code) && !c.usedBy);
     if (!rec) return sendJSON(res, 400, { error: 'كود التفعيل غير صحيح أو مستخدم مسبقاً' });
@@ -579,7 +597,8 @@ async function api(req, res, url) {
   }
   if (p === '/api/admin/codes' && m === 'POST') {
     if (!requireAdmin(req, res)) return;
-    const b = await readBody(req).catch(() => ({}));
+    const b = await parseBody(req, res);
+    if (!b) return;
     if (!PLANS[b.plan] || b.plan === 'free' || b.plan === 'trial') return sendJSON(res, 400, { error: 'الباقة يجب أن تكون pro أو business' });
     const count = Math.min(100, Math.max(1, +b.count || 1));
     const months = Math.min(36, Math.max(1, +b.months || 12));

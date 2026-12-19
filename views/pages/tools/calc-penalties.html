@@ -1,0 +1,19 @@
+<div class="card">
+<h3>حاسبة غرامات ZATCA</h3>
+      <label>نوع المخالفة</label>
+      <select id="penType">
+        <option value="latePayment">السداد المتأخر للضريبة (5% شهرياً)</option>
+        <option value="lateReg">التسجيل المتأخر (ثابتة 10,000)</option>
+        <option value="lateFiling">تقديم الإقرار متأخراً (5%–25%)</option>
+        <option value="wrongReturn">إقرار غير صحيح — فرق ضريبة (50%)</option>
+        <option value="evasion">التهرب الضريبي (تقديرية)</option>
+        <option value="records">عدم حفظ السجلات (حتى 50,000)</option>
+        <option value="einvoice">مخالفات الفوترة الإلكترونية (فاتورة)</option>
+      </select>
+      <label>مبلغ الضريبة / الفرق (ريال)</label><input id="penTax" type="number" min="0" step="any">
+      <label>عدد أشهر التأخير (للسداد)</label><input id="penMonths" type="number" min="0" step="1" value="1">
+      <label>قيمة السلع/الخدمات (للتهرب — اختياري)</label><input id="penGoods" type="number" min="0" step="any">
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="penRepeat"><span>مخالفة متكررة خلال 3 سنوات (قد تصل للضعف كحد محتمل)</span></label>
+      <div id="penOut"></div>
+
+</div>

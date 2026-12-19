@@ -1,0 +1,37 @@
+<div class="card" style="margin-top:18px">
+    <h2>سجل المصروفات وفواتير الموردين</h2>
+    <p class="sub">سجّل مشترياتك ومصروفاتك مصنّفة حسب النوع والفرع/مركز التكلفة والتصنيف، مع تمييز الضريبة القابلة للخصم من المحظورة — ثم انقل القابلة للخصم بنقرة واحدة إلى مشتريات إقرارك.</p>
+    <div id="expAlert"></div>
+    <div class="grid2">
+      <div>
+        <label>التاريخ</label><input id="expDate" type="date">
+        <label>المورد / الطرف</label><input id="expParty">
+        <label>رقم فاتورة المورد</label><input id="expInvoice">
+        <label>البيان</label><input id="expDesc">
+        <label>المبلغ قبل الضريبة (ريال)</label><input id="expNet" type="number" min="0" step="0.01">
+      </div>
+      <div>
+        <label>نسبة الضريبة</label><select id="expRate"><option value="15">15%</option><option value="0">0% / معفاة</option></select>
+        <label>معاملة ضريبة المدخلات</label>
+        <select id="expKind"><option value="deductible">قابلة للخصم (مرتبطة بنشاط خاضع)</option><option value="blocked">غير قابلة للخصم (ترفيه/ضيافة/سيارات مقيدة)</option><option value="exempt">معفاة — لا خصم</option></select>
+        <label>التصنيف</label>
+        <select id="expCat"><option>تشغيلية</option><option>مواد وبضائع</option><option>خدمات</option><option>إيجار ومرافق</option><option>تسويق وإعلان</option><option>سفر وانتقال</option><option>أخرى</option></select>
+        <label>الفرع / مركز التكلفة</label><input id="expBranch" list="expBranchList" placeholder="الفرع الرئيسي"><datalist id="expBranchList"></datalist>
+        <label>الحالة + تاريخ الاستحقاق</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <select id="expStatus"><option>غير مدفوعة</option><option>مدفوعة</option></select>
+          <input id="expDue" type="date">
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary" id="expAdd">إضافة المصروف</button>
+      <button class="btn" id="expFillReturn">إضافة القابل للخصم إلى مشتريات الإقرار</button>
+      <button class="btn" id="expCsv">تصدير CSV</button>
+      <button class="btn btn-danger" id="expClear">مسح السجل</button>
+    </div>
+    <div id="expTotals" style="margin-top:16px"></div>
+    <label>تصفية حسب الفرع/مركز التكلفة</label><select id="expBranchFilter"><option value="">كل الفروع/مراكز التكلفة</option></select>
+    <div id="expList" style="margin-top:10px"></div>
+    <div class="grid2" style="margin-top:8px"><div id="expCatReport"></div><div></div></div>
+  </div>
