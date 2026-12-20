@@ -1,0 +1,44 @@
+<main class="wrap auth-wrap">
+  <div class="card auth-card">
+    <div class="auth-head">
+      <img src="/assets/logo.svg?v={{v}}" alt="" width="46" height="46">
+      <div>
+        <h1>داش بورد الإدارة</h1>
+        <p class="sub" style="margin:0">إحصائيات الموقع: الزيارات والمستخدمون والأكواد — أدخل رمز الإدارة (ADMIN_TOKEN) للعرض.</p>
+      </div>
+    </div>
+    <form id="admForm">
+      <label for="admToken">رمز الإدارة (ADMIN_TOKEN)</label>
+      <input type="password" id="admToken" autocomplete="current-password" placeholder="الصق الرمز هنا">
+      <label class="check"><input type="checkbox" id="admRemember"><span>تذكّر الرمز في جلسة المتصفح هذه فقط (sessionStorage)</span></label>
+      <div id="admError"></div>
+      <div class="row">
+        <button class="btn btn-primary" id="admLoginBtn" type="submit">عرض الإحصائيات</button>
+        <button class="btn" id="admLogout" type="button" style="display:none">تسجيل الخروج</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="admStats" hidden>
+    <div class="grid3" style="margin-top:14px">
+      <div class="card"><h3>إجمالي الزيارات</h3><div class="plan-price" id="admVisitsTotal">—</div><div class="help">مشاهدات صفحات منذ بدء العدّ</div></div>
+      <div class="card"><h3>زيارات اليوم</h3><div class="plan-price" id="admVisitsToday">—</div><div class="help">بتوقيت الرياض</div></div>
+      <div class="card"><h3>المستخدمون المسجلون</h3><div class="plan-price" id="admUsers">—</div><div class="help" id="admPlans">—</div></div>
+      <div class="card"><h3>الشركات</h3><div class="plan-price" id="admCompanies">—</div><div class="help">وسجلات الإقرارات: <span id="admRecords">—</span></div></div>
+      <div class="card"><h3>أكواد الاشتراك</h3><div class="plan-price" id="admCodes">—</div><div class="help" id="admCodesUsed">—</div></div>
+      <div class="card"><h3>حالة النظام</h3><div class="help" style="font-size:14px;line-height:2">الإصدار: <b id="admVersion">—</b><br>زمن التشغيل: <b id="admUptime">—</b><br>حجم قاعدة البيانات: <b id="admDbSize">—</b></div></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3>الزيارات — آخر 7 أيام</h3>
+      <div id="admDays"></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3>أكثر الصفحات زيارة</h3>
+      <table><thead><tr><th>المسار</th><th>المشاهدات</th></tr></thead><tbody id="admByPath"></tbody></table>
+      <div class="row"><button class="btn btn-sm" id="admRefresh" type="button">تحديث الأرقام</button></div>
+      <div class="note">العدّ تجميعي فقط (مشاهدات صفحات ناجحة) — بلا عناوين IP ولا تتبع فردي. طلبات API والملفات الثابتة لا تُحسب.</div>
+    </div>
+  </div>
+</main>

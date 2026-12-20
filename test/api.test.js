@@ -268,6 +268,20 @@ test('tools hub links to standalone sub-pages, each with only its own tool', asy
   assert.equal(unknown.status, 404, 'unknown tool slug is 404');
 });
 
+test('admin dashboard page exists at /admin with token form and no inline scripts', async () => {
+  const res = await rawGet('/admin');
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.match(html, /<html lang="ar" dir="rtl">/);
+  assert.match(html, /<meta name="robots" content="index,follow">/, 'admin page is public (token-gated by API)');
+  for (const id of ['admForm', 'admToken', 'admRemember', 'admStats', 'admByPath', 'admDays']) {
+    assert.ok(html.includes(`id="${id}"`), 'dashboard has #' + id);
+  }
+  assert.ok(html.includes('/assets/js/admin.js?v='), 'dashboard loads admin.js versioned');
+  assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(html), 'no inline scripts on dashboard');
+  assert.ok(!/\son[a-z]+\s*=/i.test(html), 'no inline handlers on dashboard');
+});
+
 test('correction guide follows ZATCA guideline (May 2026, sec. 5) and home states independence honestly', async () => {
   const guide = await (await rawGet('/app/guide')).text();
   assert.ok(!guide.includes('ما لا يتجاوز 5,000 ريال يُسوَّى'), 'old flat 5,000 rule removed from guide');

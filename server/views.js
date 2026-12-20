@@ -184,6 +184,12 @@ const PUBLIC_PAGES = {
     title: 'إنشاء حساب مجاني — مستشار ضريبة القيمة المضافة',
     description: 'أنشئ حسابك المجاني واحصل على 90 يوماً كاملة الأدوات بدون بطاقة ائتمان: إقرار ضريبة القيمة المضافة، تدقيق الفواتير، الأدوات والمستندات.',
   },
+  '/admin': {
+    view: 'admin.html', page: 'admin', nav: '', bodyClass: 'public-page',
+    title: 'داش بورد الإدارة — مستشار ضريبة القيمة المضافة',
+    description: 'لوحة إحصائيات الموقع للمشرف: الزيارات اليومية وحسب الصفحة، المستخدمون، أكواد الاشتراك وحالة النظام — تتطلب رمز الإدارة.',
+    scripts: ['/assets/js/admin.js'],
+  },
 };
 
 /* ---------------- shared chrome ---------------- */
@@ -276,7 +282,7 @@ function renderPublic(pub) {
     header: publicHeader(pub.nav || pub.page),
     nav: '',
     content: loadView(pub.view),
-    scripts: [],
+    scripts: pub.scripts || [],
   });
 }
 

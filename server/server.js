@@ -783,6 +783,21 @@ server.listen(PORT, HOST, () => {
     else if (ADMIN_TOKEN.length < 24) console.warn('[warn] ADMIN_TOKEN is short; use at least 24 random characters.');
     if (!TRUST_PROXY) console.warn('[warn] TRUST_PROXY is off — client IPs will be your proxy address (rate limits shared). Set TRUST_PROXY=1 behind a proxy.');
   }
+  /* Auto-open the browser for local runs (never in production containers/tests).
+     VAT_OPEN_BROWSER=1 forces it on, =0 forces it off; VAT_OPEN_PATH picks the page (default /). */
+  const openPath = process.env.VAT_OPEN_PATH || '/';
+  const wantOpen = process.env.VAT_OPEN_BROWSER === '1'
+    || (process.env.NODE_ENV !== 'production' && process.env.NODE_ENV !== 'test' && process.env.VAT_OPEN_BROWSER !== '0');
+  if (wantOpen) {
+    try {
+      const url = `http://localhost:${PORT}${openPath.startsWith('/') ? openPath : '/' + openPath}`;
+      const { exec } = require('child_process');
+      const cmd = process.platform === 'win32' ? `start "" "${url}"`
+        : process.platform === 'darwin' ? `open "${url}"` : `xdg-open "${url}"`;
+      exec(cmd, () => {});
+      console.log(`Opened browser: ${url}`);
+    } catch (e) { /* headless / no browser — ignore */ }
+  }
 });
 
 /* Graceful shutdown for containers / PaaS */
