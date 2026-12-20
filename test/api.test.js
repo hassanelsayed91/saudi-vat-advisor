@@ -284,6 +284,22 @@ test('correction guide follows ZATCA guideline (May 2026, sec. 5) and home state
   }
 });
 
+test('visit counters track page views per path and surface in admin stats', async () => {
+  await rawGet('/');
+  await rawGet('/');
+  await rawGet('/app/tools/generator');
+  await rawGet('/api/health'); // API hits are not page views
+  const stats = await client().call('/api/admin/stats', { headers: { 'x-admin-token': ADMIN_TOKEN } });
+  assert.equal(stats.status, 200);
+  assert.ok(stats.data.visitsTotal >= 3, 'visitsTotal counts page GETs, got ' + stats.data.visitsTotal);
+  assert.ok(stats.data.visitsToday >= 3, 'visitsToday counts today (Riyadh), got ' + stats.data.visitsToday);
+  const byPath = Object.fromEntries((stats.data.visitsByPath || []).map(v => [v.path, v.count]));
+  assert.ok((byPath['/'] || 0) >= 2, 'home path counted');
+  assert.ok((byPath['/app/tools/generator'] || 0) >= 1, 'tool sub-page counted');
+  assert.ok(!Object.keys(byPath).some(p => p.startsWith('/api/')), 'api paths are not counted as visits');
+  assert.ok(Array.isArray(stats.data.visitsLast7Days) && stats.data.visitsLast7Days.length >= 1, 'last-7-days series present');
+});
+
 test('page redirects: /app, /index.html, guest /app/account', async () => {
   const app = await rawGet('/app');
   assert.equal(app.status, 302);

@@ -45,7 +45,7 @@ const MAX_BODY = 256 * 1024; // 256 KB is far above any legitimate payload
 const TRIAL_MS = TRIAL_DAYS * 24 * 3600 * 1000;
 
 /* ---------------- DB ---------------- */
-const emptyDB = () => ({ version: 1, users: [], companies: [], records: [], codes: [] });
+const emptyDB = () => ({ version: 1, users: [], companies: [], records: [], codes: [], visits: {} });
 let db = emptyDB();
 
 function normalizeDB(raw) {
@@ -54,6 +54,7 @@ function normalizeDB(raw) {
   out.companies = Array.isArray(out.companies) ? out.companies : [];
   out.records = Array.isArray(out.records) ? out.records : [];
   out.codes = Array.isArray(out.codes) ? out.codes : [];
+  out.visits = (out.visits && typeof out.visits === 'object' && !Array.isArray(out.visits)) ? out.visits : {};
   const now = Date.now();
   out.users.forEach(u => {
     // migrate the old single-session shape to a list (multi-device login)
@@ -90,6 +91,46 @@ function saveDB() {
 }
 
 loadDB();
+
+/* ---------------- Visit counters (aggregate page views, no personal data) ----------------
+   Counts successful page-route GETs per day (Riyadh date) and path in db.visits.
+   Writes are batched (flush ≤ every 15s + on shutdown) so a busy page never
+   forces a full DB rewrite per view. Read via GET /api/admin/stats. */
+function riyadhToday(d = new Date()) {
+  return new Date(d.getTime() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+}
+let visitsDirty = false;
+function recordVisit(pathname) {
+  const p = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+  const day = riyadhToday();
+  if (!db.visits || typeof db.visits !== 'object') db.visits = {};
+  if (!db.visits[day] || typeof db.visits[day] !== 'object') db.visits[day] = {};
+  db.visits[day][p] = (db.visits[day][p] || 0) + 1;
+  const days = Object.keys(db.visits);
+  if (days.length > 400) days.sort().slice(0, days.length - 400).forEach(k => delete db.visits[k]);
+  visitsDirty = true;
+}
+function flushVisits() { if (visitsDirty) { visitsDirty = false; try { saveDB(); } catch (e) { visitsDirty = true; } } }
+setInterval(flushVisits, 15000).unref();
+function visitStats() {
+  flushVisits();
+  const byPath = {}; let total = 0;
+  const perDay = [];
+  for (const [day, paths] of Object.entries(db.visits || {})) {
+    let dayTotal = 0;
+    for (const [p, n] of Object.entries(paths || {})) { const c = +n || 0; byPath[p] = (byPath[p] || 0) + c; dayTotal += c; }
+    total += dayTotal;
+    perDay.push({ date: day, total: dayTotal });
+  }
+  perDay.sort((a, b) => (a.date < b.date ? -1 : 1));
+  const today = riyadhToday();
+  return {
+    visitsTotal: total,
+    visitsToday: (db.visits && db.visits[today] ? Object.values(db.visits[today]).reduce((a, n) => a + (+n || 0), 0) : 0),
+    visitsByPath: Object.entries(byPath).map(([path, count]) => ({ path, count })).sort((a, b) => b.count - a.count),
+    visitsLast7Days: perDay.slice(-7),
+  };
+}
 
 /* ---------------- Helpers ---------------- */
 const uid = () => crypto.randomBytes(9).toString('hex');
@@ -619,6 +660,7 @@ async function api(req, res, url) {
       users: db.users.length, companies: db.companies.length, records: db.records.length,
       codes: db.codes.length, codesUsed: db.codes.filter(c => c.usedBy).length,
       dbBytes, uptimeSeconds: Math.round(process.uptime()), version: VERSION,
+      ...visitStats(),
       plans: db.users.reduce((acc, u) => { const k = effectivePlan(u).key; acc[k] = (acc[k] || 0) + 1; return acc; }, {}),
     });
   }
@@ -712,6 +754,7 @@ const server = http.createServer(async (req, res) => {
       // Page routes (/ · /pricing · /login · /register · /app/<panel>) come from
       // server/views.js; remaining root files and /assets/* are served statically.
       const handled = views.route(req, res, url, { hasSession: !!sessionUser(req) });
+      if (handled && req.method === 'GET' && (res.statusCode === 200 || res.statusCode === 304)) recordVisit(url.pathname);
       if (!handled) {
         if (url.pathname.startsWith('/assets/') || ROOT_FILES.has(url.pathname)) serveStatic(req, res, url);
         else views.notFound(req, res);
