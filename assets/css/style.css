@@ -408,3 +408,58 @@ a.feat-card:hover{transform:translateY(-2px);border-color:var(--teal);box-shadow
 @media(max-width:1100px){.imp-stepper{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:720px){.imp-stepper{grid-template-columns:repeat(2,minmax(0,1fr))}.imp-step small{white-space:normal}}
 
+/* ---------- Hero animated scene (home): invoice cards fly into return boxes ---------- */
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:26px;align-items:center;text-align:start}
+.hero-copy{min-width:0}
+.hero-copy .row{justify-content:flex-start}
+.hero-copy p{margin:0}
+.hero-scene-col{min-width:0}
+.hs-stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;align-items:start;background:var(--track);border:1px solid var(--line);border-radius:18px;padding:12px}
+.hs-form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0}
+.hs-form-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
+.hs-boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hs-box{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:7px 9px;display:flex;flex-direction:column;gap:1px;transition:border-color .35s,box-shadow .35s}
+.hs-box.hit{border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 28%,transparent)}
+.hs-lbl{font-size:11px;color:var(--muted);font-weight:700}
+.hs-val{font-size:15px;font-weight:900;color:var(--ink)}
+.hs-vat{font-size:11px;color:var(--muted)}
+.hs-net{grid-column:1/-1;background:var(--green-light);border-style:dashed;align-items:center;text-align:center}
+.hs-net .hs-val{font-size:19px;color:var(--green)}
+.hs-net.done{border-color:var(--green);border-style:solid;animation:hsPulse 1.1s ease}
+@keyframes hsPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--green) 45%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+.hs-finish{opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap;font-size:14px}
+.hs-finish.show{opacity:1;transform:none}
+.hs-source{position:relative;min-height:296px;min-width:0}
+.hs-card{position:absolute;width:150px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:7px 9px;box-shadow:var(--shadow);font-size:11.5px;color:var(--muted);will-change:transform,opacity}
+.hs-card-t{color:var(--ink);line-height:1.55}
+.hs-card-t b{color:var(--green);font-size:13px}
+.hs-chip{display:inline-block;margin-top:3px;font-size:10px;font-weight:800;background:var(--track);border:1px solid var(--line);border-radius:99px;padding:1px 7px;color:var(--muted)}
+.hs-dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-inline-end:5px}
+.hs-d-green{background:#0aa06e}.hs-d-teal{background:#14b8a6}.hs-d-grey{background:#9aa7a1}.hs-d-amber{background:#d99a00}.hs-d-blue{background:#175cd3}
+.hs-c1{inset-inline-start:10px;top:2px;transform:rotate(-3deg)}
+.hs-c2{inset-inline-start:24px;top:50px;transform:rotate(2deg)}
+.hs-c3{inset-inline-start:6px;top:98px;transform:rotate(-2deg)}
+.hs-c4{inset-inline-start:28px;top:146px;transform:rotate(3deg)}
+.hs-c5{inset-inline-start:12px;top:194px;transform:rotate(-3deg)}
+.hs-c6{inset-inline-start:30px;top:240px;transform:rotate(2deg)}
+.hs-caption{text-align:center;font-size:11.5px;color:var(--muted);margin:8px 0 0}
+.hs-replay{margin-top:4px;opacity:.8}
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .hs-stage{grid-template-columns:minmax(0,1fr);overflow:hidden}
+  .hs-source{min-height:104px}
+  .hs-card{width:122px}
+  .hs-c1{inset-inline-start:0;top:10px;transform:rotate(-4deg)}
+  .hs-c2{inset-inline-start:44px;top:4px;transform:rotate(2deg)}
+  .hs-c3{inset-inline-start:88px;top:12px;transform:rotate(-2deg)}
+  .hs-c4{inset-inline-start:132px;top:5px;transform:rotate(3deg)}
+  .hs-c5{inset-inline-start:176px;top:11px;transform:rotate(-3deg)}
+  .hs-c6{inset-inline-start:220px;top:4px;transform:rotate(2deg)}
+}
+@media (prefers-reduced-motion: reduce){
+  .hs-finish{opacity:1;transform:none}
+  .hs-net.done{animation:none}
+}
+

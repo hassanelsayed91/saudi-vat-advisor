@@ -168,6 +168,7 @@ const PUBLIC_PAGES = {
     view: 'home.html', page: 'home', nav: 'home', bodyClass: 'public-page',
     title: 'مستشار ضريبة القيمة المضافة — السعودية',
     description: 'تطبيق ويب متكامل لإعداد إقرار ضريبة القيمة المضافة السعودية، تدقيق الفواتير الإلكترونية (فاتورة)، الاحتساب العكسي، الخصم النسبي، وخطابات هيئة الزكاة والضريبة والجمارك ZATCA.',
+    scripts: ['/assets/js/hero-anim.js'],
   },
   '/pricing': {
     view: 'pricing.html', page: 'pricing', nav: 'pricing', bodyClass: 'public-page',

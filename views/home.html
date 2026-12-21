@@ -1,18 +1,54 @@
 <section class="hero">
   <div class="wrap">
-    <div class="hero-icon"><img src="/assets/logo.svg?v=1.6.3" alt="" width="44" height="44"></div>
-    <h1>كل ما يتعلق بضريبة القيمة المضافة<br><span class="grad-text">في السعودية — في مكان واحد</span></h1>
-    <p>للمنشآت الصغيرة والمتوسطة والكبيرة: حدّ التسجيل، الفترة الضريبية، إعداد الإقرار، تدقيق فواتير «فاتورة»، الاحتساب العكسي، الخصم النسبي، الاسترداد والاعتراضات — حسابات دقيقة وفق نظام ضريبة القيمة المضافة ولائحته التنفيذية.</p>
-    <div class="row">
-      <a class="btn btn-gold" href="/register">ابدأ مجاناً — 90 يوماً لكل الأدوات</a>
-      <a class="btn" href="/pricing">الباقات والاشتراك</a>
-      <a class="btn" href="/app/profile">جرّب الأدوات كزائر</a>
-    </div>
-    <div class="row" style="justify-content:center;margin-top:14px">
-      <span class="badge b-ok">المرحلة الأولى — الإصدار والحفظ ✓</span>
-      <span class="badge b-info">فحص «فاتورة» مستقل داخل المتصفح — بدون اتصال بالهيئة</span>
-      <span class="badge b-info">حسابات وفق نظام ضريبة القيمة المضافة ولائحته</span>
-      <span class="badge b-info">بدون بطاقة ائتمان للتجربة المجانية</span>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="hero-icon"><img src="/assets/logo.svg?v=1.6.3" alt="" width="44" height="44"></div>
+        <h1>كل ما يتعلق بضريبة القيمة المضافة<br><span class="grad-text">في السعودية — في مكان واحد</span></h1>
+        <p>للمنشآت الصغيرة والمتوسطة والكبيرة: حدّ التسجيل، الفترة الضريبية، إعداد الإقرار، تدقيق فواتير «فاتورة»، الاحتساب العكسي، الخصم النسبي، الاسترداد والاعتراضات — حسابات دقيقة وفق نظام ضريبة القيمة المضافة ولائحته التنفيذية.</p>
+        <div class="row">
+          <a class="btn btn-gold" href="/register">ابدأ مجاناً — 90 يوماً لكل الأدوات</a>
+          <a class="btn" href="/pricing">الباقات والاشتراك</a>
+          <a class="btn" href="/app/profile">جرّب الأدوات كزائر</a>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <span class="badge b-ok">المرحلة الأولى — الإصدار والحفظ ✓</span>
+          <span class="badge b-info">فحص «فاتورة» مستقل داخل المتصفح — بدون اتصال بالهيئة</span>
+          <span class="badge b-info">حسابات وفق نظام ضريبة القيمة المضافة ولائحته</span>
+          <span class="badge b-info">بدون بطاقة ائتمان للتجربة المجانية</span>
+        </div>
+      </div>
+      <div class="hero-scene-col">
+        <div class="hero-scene" id="heroScene" aria-hidden="true">
+          <div class="hs-stage">
+            <div class="hs-form">
+              <div class="hs-form-head"><b>إقرار ضريبة القيمة المضافة</b><span class="badge b-info">نموذج مصغر</span></div>
+              <div class="hs-boxes">
+                <div class="hs-box" id="hsBoxSales15"><span class="hs-lbl">مبيعات خاضعة 15%</span><span class="hs-val num" data-val>0</span><span class="hs-vat num" data-vat>الضريبة: 0</span></div>
+                <div class="hs-box" id="hsBoxSales0"><span class="hs-lbl">مبيعات صفرية 0%</span><span class="hs-val num" data-val>0</span><span class="hs-vat num" data-vat>الضريبة: 0</span></div>
+                <div class="hs-box" id="hsBoxSalesExempt"><span class="hs-lbl">مبيعات معفاة</span><span class="hs-val num" data-val>0</span><span class="hs-vat num" data-vat>الضريبة: —</span></div>
+                <div class="hs-box" id="hsBoxPurch15"><span class="hs-lbl">مشتريات خاضعة 15%</span><span class="hs-val num" data-val>0</span><span class="hs-vat num" data-vat>المدخلات: 0</span></div>
+                <div class="hs-box" id="hsBoxRcm"><span class="hs-lbl">احتساب عكسي RCM</span><span class="hs-val num" data-val>0</span><span class="hs-vat num" data-vat>جانبان: 0</span></div>
+                <div class="hs-box hs-net" id="hsNet"><span class="hs-lbl">صافي الضريبة المستحق</span><span class="hs-val num" id="hsNetVal">0 ريال</span></div>
+              </div>
+              <div class="hs-finish" id="hsFinish">
+                <b>إقرارك جاهز في دقائق</b>
+                <a class="btn btn-primary btn-sm" href="/register">جرّب مجانًا 90 يوم</a>
+              </div>
+            </div>
+            <div class="hs-source">
+              <div class="hs-card hs-c1"><span class="hs-dot hs-d-green"></span><span class="hs-card-t">فاتورة مبيعات<br><b class="num">12,000 ريال</b></span><span class="hs-chip">خاضعة 15%</span></div>
+              <div class="hs-card hs-c2"><span class="hs-dot hs-d-green"></span><span class="hs-card-t">فاتورة مبيعات<br><b class="num">8,000 ريال</b></span><span class="hs-chip">خاضعة 15%</span></div>
+              <div class="hs-card hs-c3"><span class="hs-dot hs-d-teal"></span><span class="hs-card-t">تصدير خارج دول التعاون<br><b class="num">5,000 ريال</b></span><span class="hs-chip">صفرية 0%</span></div>
+              <div class="hs-card hs-c4"><span class="hs-dot hs-d-grey"></span><span class="hs-card-t">إيجار عقار سكني<br><b class="num">2,000 ريال</b></span><span class="hs-chip">معفاة</span></div>
+              <div class="hs-card hs-c5"><span class="hs-dot hs-d-amber"></span><span class="hs-card-t">فاتورة مورد<br><b class="num">8,000 ريال</b></span><span class="hs-chip">مشتريات</span></div>
+              <div class="hs-card hs-c6"><span class="hs-dot hs-d-blue"></span><span class="hs-card-t">خدمات برمجية مستوردة<br><b class="num">1,000 ريال</b></span><span class="hs-chip">احتساب عكسي</span></div>
+            </div>
+          </div>
+          <p class="hs-caption">بيانات تجريبية للتوضيح</p>
+        </div>
+        <p class="sr-only">توضيح مرئي: بطاقات فواتير مبيعات ومشتريات تتحول إلى خانات إقرار ضريبة القيمة المضافة المضغوطة حتى يظهر صافي الضريبة المستحق — جرّب الأدوات الحقيقية من الأزرار أعلاه.</p>
+        <button class="btn btn-sm hs-replay" id="hsReplay" type="button">↻ إعادة المشهد</button>
+      </div>
     </div>
     <div class="hero-stats">
       <div class="hstat"><b>15%</b><span>النسبة الأساسية</span></div>

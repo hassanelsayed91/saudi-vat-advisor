@@ -318,6 +318,10 @@ test('trust pages (contact/about/privacy/terms), clean titles and footer disclai
   assert.ok(authJs.includes('شامل الضريبة'), 'plan cards render VAT-inclusive prices');
   const toolsJs = await (await rawGet('/assets/js/tools.js')).text();
   assert.ok(!toolsJs.includes("setIfEmpty('genNo'"), 'no prefilled INV-1001 document number');
+  for (const needle of ['id="heroScene"', 'aria-hidden="true">', 'بيانات تجريبية للتوضيح', 'جرّب مجانًا 90 يوم', 'hero-anim.js', 'إقرارك جاهز في دقائق', 'صافي الضريبة المستحق']) {
+    assert.ok(home.includes(needle), 'home hero scene includes: ' + needle);
+  }
+  assert.ok(home.includes('href="/register">جرّب مجانًا 90 يوم'), 'scene CTA links to register');
 });
 
 test('correction guide follows ZATCA guideline (May 2026, sec. 5) and home states independence honestly', async () => {

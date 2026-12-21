@@ -1,0 +1,138 @@
+/* Saudi VAT Advisor — homepage hero scene: invoice cards fly into a mini
+   ZATCA return form box by box until the net tax appears. One ~7s run then
+   it rests on the final state; replay button re-runs it. Numbers are demo
+   data (labelled under the scene): sales 20,000 @15% = 3,000 VAT, purchases
+   8,000 @15% = 1,200 input VAT, net due = 1,800. RCM 1,000 (150 both sides)
+   nets to zero. Respects prefers-reduced-motion (instant final state). */
+(function () {
+  const $ = id => document.getElementById(id);
+  const scene = $('heroScene');
+  if (!scene) return;
+  const fmt = n => Math.round(+n || 0).toLocaleString('en-US');
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const cards = [...scene.querySelectorAll('.hs-card')];
+  const steps = [
+    { box: 'hsBoxSales15', val: 12000, vat: 1800, vatLabel: 'الضريبة: ', net: 1800 },
+    { box: 'hsBoxSales15', val: 20000, vat: 3000, vatLabel: 'الضريبة: ', net: 3000 },
+    { box: 'hsBoxSales0', val: 5000, vat: 0, vatLabel: 'الضريبة: ', net: 3000 },
+    { box: 'hsBoxSalesExempt', val: 2000, vat: null, vatLabel: 'الضريبة: ', net: 3000 },
+    { box: 'hsBoxPurch15', val: 8000, vat: 1200, vatLabel: 'المدخلات: ', net: 1800 },
+    { box: 'hsBoxRcm', val: 1000, vat: 150, vatLabel: 'جانبان: ', net: 1800 },
+  ];
+  const FINAL_NET = 1800;
+  let runToken = 0;
+  let netCur = 0;
+
+  function tweenNet(target) {
+    const el = $('hsNetVal');
+    if (!el) return Promise.resolve();
+    const from = netCur;
+    const t0 = performance.now();
+    const dur = 450;
+    return new Promise(resolve => {
+      const tick = t => {
+        const p = Math.min(1, (t - t0) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = fmt(from + (target - from) * eased) + ' ريال';
+        if (p < 1) requestAnimationFrame(tick);
+        else { netCur = target; resolve(); }
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+
+  function fillBox(step) {
+    const box = $(step.box);
+    if (!box) return;
+    const v = box.querySelector('[data-val]'), t = box.querySelector('[data-vat]');
+    if (v) v.textContent = fmt(step.val);
+    if (t) t.textContent = step.vatLabel + (step.vat == null ? '—' : fmt(step.vat));
+    box.classList.add('hit');
+    setTimeout(() => box.classList.remove('hit'), 700);
+  }
+
+  function reset() {
+    cards.forEach(c => {
+      c.getAnimations().forEach(a => a.cancel());
+      c.style.opacity = '';
+      c.style.visibility = '';
+    });
+    steps.forEach(s => {
+      const box = $(s.box);
+      if (!box) return;
+      const v = box.querySelector('[data-val]'), t = box.querySelector('[data-vat]');
+      if (v) v.textContent = '0';
+      if (t) t.textContent = s.vatLabel + (s.box === 'hsBoxSalesExempt' ? '—' : '0');
+      box.classList.remove('hit');
+    });
+    const net = $('hsNet');
+    if (net) net.classList.remove('done');
+    const nv = $('hsNetVal');
+    if (nv) nv.textContent = '0 ريال';
+    netCur = 0;
+    const fin = $('hsFinish');
+    if (fin) fin.classList.remove('show');
+  }
+
+  function finalState() {
+    reset();
+    steps.forEach(fillBox);
+    cards.forEach(c => { c.style.visibility = 'hidden'; });
+    const nv = $('hsNetVal');
+    if (nv) nv.textContent = fmt(FINAL_NET) + ' ريال';
+    netCur = FINAL_NET;
+    const net = $('hsNet');
+    if (net) net.classList.add('done');
+    const fin = $('hsFinish');
+    if (fin) fin.classList.add('show');
+  }
+
+  function fly(card, boxEl, myToken) {
+    const cr = card.getBoundingClientRect(), br = boxEl.getBoundingClientRect();
+    const dx = (br.left + br.width / 2) - (cr.left + cr.width / 2);
+    const dy = (br.top + br.height / 2) - (cr.top + cr.height / 2);
+    let rot = 0;
+    try {
+      const m = new DOMMatrixReadOnly(getComputedStyle(card).transform);
+      rot = Math.atan2(m.b, m.a) * 180 / Math.PI;
+    } catch (e) { /* keep 0 */ }
+    const anim = card.animate([
+      { transform: `translate(0px, 0px) rotate(${rot}deg) scale(1)`, opacity: 1 },
+      { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 28}px) rotate(${rot / 2}deg) scale(0.94)`, opacity: 1 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(0deg) scale(0.55)`, opacity: 0.9 },
+    ], { duration: 880, easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'forwards' });
+    return anim.finished.then(() => {
+      if (myToken === runToken) card.style.visibility = 'hidden';
+    }).catch(() => {});
+  }
+
+  async function run() {
+    const my = ++runToken;
+    reset();
+    await sleep(550);
+    for (let i = 0; i < steps.length; i++) {
+      if (my !== runToken) return;
+      const step = steps[i];
+      const card = cards[i], box = $(step.box);
+      if (!card || !box) continue;
+      await fly(card, box, my);
+      if (my !== runToken) return;
+      fillBox(step);
+      tweenNet(step.net);
+      await sleep(330);
+    }
+    if (my !== runToken) return;
+    const net = $('hsNet');
+    if (net) net.classList.add('done');
+    const fin = $('hsFinish');
+    if (fin) fin.classList.add('show');
+  }
+
+  const replay = $('hsReplay');
+  if (replay) replay.addEventListener('click', () => { if (reduceMotion) finalState(); else run(); });
+
+  if (reduceMotion) finalState();
+  else run();
+})();
