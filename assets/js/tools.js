@@ -665,7 +665,6 @@
     setIfEmpty('genDate', todayStr());
     setIfEmpty('vchDate', todayStr());
     setIfEmpty('expDate', todayStr());
-    setIfEmpty('genNo', 'INV-' + genCounter);
     if ($('genDue') && !$('genDue').value) { const due = new Date(); due.setDate(due.getDate() + 30); $('genDue').value = due.toISOString().slice(0, 10); }
     prefillGen();
     if ($('genItems') && !$('genItems').children.length) addGenItem('', 1, '', 15);

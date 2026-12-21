@@ -62,7 +62,15 @@
           <a class="btn btn-sm btn-gold" id="openRegisterBtn" href="${registerUrl(next)}">إنشاء حساب مجاني</a>`;
       }
     }
+    renderSavePill();
     renderGuestBanner();
+  }
+
+  function renderSavePill() {
+    const main = $('savePillMain'), sub = $('savePillSub');
+    if (!main || !sub) return;
+    if (currentUser) { main.textContent = 'حفظ تلقائي'; sub.textContent = 'على جهازك وحسابك السحابي'; }
+    else { main.textContent = 'حفظ على جهازك'; sub.textContent = 'بياناتك محفوظة على هذا الجهاز فقط'; }
   }
 
   function renderGuestBanner() {
@@ -70,7 +78,7 @@
     if (currentUser) { el.hidden = true; el.innerHTML = ''; return; }
     const next = currentNext();
     el.hidden = false;
-    el.innerHTML = `<span><b>وضع الزائر:</b> بياناتك محفوظة على هذا الجهاز — سجّل الدخول للمزامنة السحابية وحفظ الشركات والإقرارات.</span>
+    el.innerHTML = `<span><b>وضع الزائر:</b> بياناتك محفوظة على هذا الجهاز فقط — سجّل الدخول لحفظ بياناتك في حسابك والوصول إليها من أي جهاز.</span>
       <span class="guest-actions"><a class="btn btn-sm" href="${loginUrl(next)}">تسجيل الدخول</a><a class="btn btn-sm btn-primary" href="${registerUrl(next)}">إنشاء حساب مجاني</a></span>`;
   }
 
@@ -253,11 +261,13 @@
       let price, yearly;
       if (pl.key === 'trial') { price = 'مجاني 90 يوماً'; yearly = '<div class="help">بدون بطاقة ائتمان — ابدأ فوراً</div>'; }
       else if (billingCycle === 'yearly') {
-        price = `${fmtSAR(Math.round(pl.yearlySAR / 12))} ريال/شهر`;
-        yearly = `<div class="help">تُدفع سنوياً (${fmtSAR(pl.yearlySAR)} ريال/سنة) — توفير ${fmtSAR(pl.monthlySAR * 12 - pl.yearlySAR)} ريال</div>`;
+        const inc = n => (Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        price = `${inc(pl.yearlySAR * 1.15 / 12)} ريال/شهر شامل الضريبة`;
+        yearly = `<div class="help">تُدفع سنوياً (${inc(pl.yearlySAR * 1.15)} ريال شامل الضريبة) — توفير ${inc((pl.monthlySAR * 12 - pl.yearlySAR) * 1.15)} ريال شامل الضريبة</div>`;
       } else {
-        price = `${fmtSAR(pl.monthlySAR)} ريال/شهر`;
-        yearly = `<div class="help">أو ${fmtSAR(pl.yearlySAR)} ريال سنوياً (وفّر ${fmtSAR(pl.monthlySAR * 12 - pl.yearlySAR)} ريال)</div>`;
+        const inc = n => (Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        price = `${inc(pl.monthlySAR * 1.15)} ريال/شهر شامل الضريبة`;
+        yearly = `<div class="help">أو ${inc(pl.yearlySAR * 1.15)} ريال سنوياً شامل الضريبة (وفّر ${inc((pl.monthlySAR * 12 - pl.yearlySAR) * 1.15)} ريال شامل الضريبة)</div>`;
       }
       return `<div class="card plan-card ${pl.key === 'pro' ? 'plan-featured' : ''}">
         ${pl.key === 'pro' ? '<span class="badge b-warn">الأكثر اختياراً للمنشآت</span>' : ''}

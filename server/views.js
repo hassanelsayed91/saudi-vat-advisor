@@ -166,29 +166,49 @@ const TOOLS_SUBPAGES = {
 const PUBLIC_PAGES = {
   '/': {
     view: 'home.html', page: 'home', nav: 'home', bodyClass: 'public-page',
-    title: 'مستشار ضريبة القيمة المضافة — السعودية | ZATCA VAT Advisor',
+    title: 'مستشار ضريبة القيمة المضافة — السعودية',
     description: 'تطبيق ويب متكامل لإعداد إقرار ضريبة القيمة المضافة السعودية، تدقيق الفواتير الإلكترونية (فاتورة)، الاحتساب العكسي، الخصم النسبي، وخطابات هيئة الزكاة والضريبة والجمارك ZATCA.',
   },
   '/pricing': {
     view: 'pricing.html', page: 'pricing', nav: 'pricing', bodyClass: 'public-page',
-    title: 'الباقات والاشتراك — مستشار ضريبة القيمة المضافة',
+    title: 'الباقات والاشتراك — مستشار ضريبة القيمة المضافة — السعودية',
     description: 'باقات مستشار ضريبة القيمة المضافة: تجربة مجانية 90 يوماً، باقة أساسية مجانية، Pro وBusiness شهرياً أو سنوياً، وتفعيل أكواد الاشتراك.',
   },
   '/login': {
     view: 'login.html', page: 'login', nav: '', bodyClass: 'public-page auth-page', guestOnly: true,
-    title: 'تسجيل الدخول — مستشار ضريبة القيمة المضافة',
+    title: 'تسجيل الدخول — مستشار ضريبة القيمة المضافة — السعودية',
     description: 'سجّل الدخول إلى حسابك في مستشار ضريبة القيمة المضافة للوصول إلى شركاتك وإقراراتك وفريقك.',
   },
   '/register': {
     view: 'register.html', page: 'register', nav: '', bodyClass: 'public-page auth-page', guestOnly: true,
-    title: 'إنشاء حساب مجاني — مستشار ضريبة القيمة المضافة',
+    title: 'إنشاء حساب مجاني — مستشار ضريبة القيمة المضافة — السعودية',
     description: 'أنشئ حسابك المجاني واحصل على 90 يوماً كاملة الأدوات بدون بطاقة ائتمان: إقرار ضريبة القيمة المضافة، تدقيق الفواتير، الأدوات والمستندات.',
   },
   '/admin': {
     view: 'admin.html', page: 'admin', nav: '', bodyClass: 'public-page',
-    title: 'داش بورد الإدارة — مستشار ضريبة القيمة المضافة',
+    title: 'داش بورد الإدارة — مستشار ضريبة القيمة المضافة — السعودية',
     description: 'لوحة إحصائيات الموقع للمشرف: الزيارات اليومية وحسب الصفحة، المستخدمون، أكواد الاشتراك وحالة النظام — تتطلب رمز الإدارة.',
     scripts: ['/assets/js/admin.js'],
+  },
+  '/contact': {
+    view: 'contact.html', page: 'contact', nav: '', bodyClass: 'public-page',
+    title: 'تواصل معنا — مستشار ضريبة القيمة المضافة — السعودية',
+    description: 'تواصل معنا للاستفسارات والدعم الفني والاشتراكات: راسلنا على acc.hassan.2012@gmail.com وسنرد خلال يوم عمل واحد، ونرسل كود التفعيل وطريقة الدفع للباقات المدفوعة.',
+  },
+  '/about': {
+    view: 'about.html', page: 'about', nav: '', bodyClass: 'public-page',
+    title: 'من نحن — مستشار ضريبة القيمة المضافة — السعودية',
+    description: 'من نحن: أداة عربية مستقلة تساعد المنشآت والمحاسبين في السعودية على إعداد إقرار ضريبة القيمة المضافة ومراجعة الفواتير — طوّرها محاسب أول بخبرة تتجاوز 13 عاماً وعضو SOCPA.',
+  },
+  '/privacy': {
+    view: 'privacy.html', page: 'privacy', nav: '', bodyClass: 'public-page',
+    title: 'سياسة الخصوصية — مستشار ضريبة القيمة المضافة — السعودية',
+    description: 'سياسة الخصوصية (آخر تحديث: ديسمبر 2026): وضع الضيف يعمل في متصفحك دون رفع ملفات، وبيانات الحساب تُحفظ للمزامنة وتشغيل الاشتراك فقط، ولا نطلب أبداً بيانات منصات الهيئة.',
+  },
+  '/terms': {
+    view: 'terms.html', page: 'terms', nav: '', bodyClass: 'public-page',
+    title: 'شروط الاستخدام — مستشار ضريبة القيمة المضافة — السعودية',
+    description: 'شروط الاستخدام (آخر تحديث: ديسمبر 2026): أدوات حسابية مساعدة ليست استشارة مرخصة، والمسؤولية عن صحة البيانات على المستخدم، والتجربة المجانية 90 يوماً والاشتراك بأكواد التفعيل حالياً.',
   },
 };
 
@@ -198,7 +218,7 @@ const LOGO = `<img class="logo-img" src="/assets/logo.svg?v=${VERSION}" alt="" w
 function brand() {
   return `<a class="brand brand-link" href="/" aria-label="مستشار ضريبة القيمة المضافة — الرئيسية">
   ${LOGO}
-  <span class="brand-text"><b>مستشار <span class="accent">القيمة المضافة</span><span class="mini-badge">ZATCA · VAT</span></b><span class="sub">المملكة العربية السعودية — هيئة الزكاة والضريبة والجمارك</span></span>
+  <span class="brand-text"><b>مستشار <span class="accent">القيمة المضافة</span></b></span>
 </a>`;
 }
 
@@ -232,7 +252,7 @@ function appHeader() {
   <div class="wrap topbar-in">
     ${brand()}
     <div class="top-actions">
-      <span class="engine-pill"><b>حفظ تلقائي</b><small>على جهازك وحسابك السحابي</small></span>
+      <span class="engine-pill" id="savePill"><b id="savePillMain">حفظ تلقائي</b><small id="savePillSub">على جهازك وحسابك السحابي</small></span>
       ${themeButton()}
       <span id="authArea" class="auth-area"></span>
       <span class="saved" id="saveState">بياناتك محفوظة محلياً على جهازك</span>
@@ -299,7 +319,7 @@ function renderApp(panelKey) {
   ${loadView('pages/' + panelKey + '.html')}
 </main>`;
   return layout({
-    title: `${p.title} — مستشار ضريبة القيمة المضافة السعودية`,
+    title: `${p.title} — مستشار ضريبة القيمة المضافة — السعودية`,
     description: p.desc,
     page: 'app',
     panel: p.key,
@@ -328,7 +348,7 @@ ${loadView('pages/tools/' + slug + '.html')}
   </section>
 </main>`;
   return layout({
-    title: `${t.title} — مستشار ضريبة القيمة المضافة السعودية`,
+    title: `${t.title} — مستشار ضريبة القيمة المضافة — السعودية`,
     description: t.desc,
     page: 'app',
     panel: 'tools',
@@ -343,7 +363,7 @@ ${loadView('pages/tools/' + slug + '.html')}
 
 function renderNotFound() {
   return layout({
-    title: 'الصفحة غير موجودة — مستشار ضريبة القيمة المضافة',
+    title: 'الصفحة غير موجودة — مستشار ضريبة القيمة المضافة — السعودية',
     description: 'الصفحة المطلوبة غير موجودة.',
     page: 'notfound',
     bodyClass: 'public-page',

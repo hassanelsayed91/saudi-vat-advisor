@@ -282,6 +282,44 @@ test('admin dashboard page exists at /admin with token form and no inline script
   assert.ok(!/\son[a-z]+\s*=/i.test(html), 'no inline handlers on dashboard');
 });
 
+test('trust pages (contact/about/privacy/terms), clean titles and footer disclaimer', async () => {
+  const home = await (await rawGet('/')).text();
+  const titleM = home.match(/<title>([^<]*)<\/title>/);
+  assert.ok(titleM && titleM[1].trim() === 'مستشار ضريبة القيمة المضافة — السعودية', 'home title is exactly the product name, got: ' + (titleM && titleM[1]));
+  assert.ok(!home.includes('ZATCA VAT Advisor'), 'no ZATCA VAT Advisor in home');
+  assert.ok(!home.includes('المملكة العربية السعودية — هيئة الزكاة والضريبة والجمارك</span>'), 'brand subline removed');
+  assert.ok(!home.includes('mini-badge'), 'affiliation badge removed from brand');
+  const disclaimer = 'الموقع غير تابع لهيئة الزكاة والضريبة والجمارك (ZATCA) ولا يمثلها';
+  assert.ok(home.includes(disclaimer), 'home carries the exact independence disclaimer');
+  const appPage = await (await rawGet('/app/tools')).text();
+  assert.ok(appPage.includes(disclaimer), 'app pages footer carries the disclaimer');
+  assert.ok(appPage.includes('href="/terms"') && appPage.includes('href="/privacy"') && appPage.includes('href="/about"') && appPage.includes('href="/contact"'), 'footer links trust pages on app pages too');
+  for (const [path, needle] of [
+    ['/contact', 'acc.hassan.2012@gmail.com'],
+    ['/about', 'عضو منتسب في الهيئة السعودية للمراجعين والمحاسبين (SOCPA)'],
+    ['/privacy', 'آخر تحديث: ديسمبر 2026'],
+    ['/terms', 'الاسترداد: إذا لم يعمل كود التفعيل'],
+  ]) {
+    const res = await rawGet(path);
+    assert.equal(res.status, 200, path + ' is not 404');
+    const html = await res.text();
+    assert.ok(html.includes(needle), path + ' contains expected content');
+    assert.ok(/<meta name="description" content="[^"]{20,}"/.test(html), path + ' has Arabic meta description');
+    assert.ok(/<title>[^<]*مستشار ضريبة القيمة المضافة — السعودية<\/title>/.test(html), path + ' title suffix clean');
+  }
+  const contact = await (await rawGet('/contact')).text();
+  assert.ok(contact.includes('href="mailto:acc.hassan.2012@gmail.com"'), 'contact email is a mailto link');
+  const reg = await (await rawGet('/register')).text();
+  assert.ok(reg.includes('href="/terms"') && reg.includes('href="/privacy"'), 'register page links terms + privacy');
+  const pricing = await (await rawGet('/pricing')).text();
+  assert.ok(pricing.includes('mailto:acc.hassan.2012@gmail.com'), 'pricing page has mailto subscription note');
+  assert.ok(pricing.includes('شاملة ضريبة القيمة المضافة'), 'pricing states VAT-inclusive display');
+  const authJs = await (await rawGet('/assets/js/auth.js')).text();
+  assert.ok(authJs.includes('شامل الضريبة'), 'plan cards render VAT-inclusive prices');
+  const toolsJs = await (await rawGet('/assets/js/tools.js')).text();
+  assert.ok(!toolsJs.includes("setIfEmpty('genNo'"), 'no prefilled INV-1001 document number');
+});
+
 test('correction guide follows ZATCA guideline (May 2026, sec. 5) and home states independence honestly', async () => {
   const guide = await (await rawGet('/app/guide')).text();
   assert.ok(!guide.includes('ما لا يتجاوز 5,000 ريال يُسوَّى'), 'old flat 5,000 rule removed from guide');
