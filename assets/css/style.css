@@ -474,4 +474,9 @@ a.feat-card:hover{transform:translateY(-2px);border-color:var(--teal);box-shadow
 @media print{
   body.print-simple #panel-simple>.card:not(#simpleStep3),body.print-simple .simple-engine,body.print-simple .mode-switch{display:none!important}
 }
+@media print{
+  @page{margin:12mm}
+  #genPreview svg{width:30mm;height:auto}
+}
+#genPreview svg{width:112px;height:auto;max-width:100%}
 

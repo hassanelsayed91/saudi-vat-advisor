@@ -8,6 +8,10 @@
         <button class="btn" id="qrStop">إيقاف</button>
       </div>
       <label>أو ارفع صورة QR / فاتورة PDF</label>
-      <input type="file" id="qrFile" accept="image/*,.pdf">
+      <div class="row" style="margin-top:4px">
+        <label class="btn" for="qrFile" style="cursor:pointer">اختر ملفًا</label>
+        <input type="file" id="qrFile" accept="image/*,.pdf" class="sr-only">
+        <span class="help" id="qrFileName">لم يُختر ملف</span>
+      </div>
       <div id="qrOut" style="margin-top:10px"><div class="result" style="margin-top:0">بانتظار المسح أو الرفع.</div></div>
     </div>

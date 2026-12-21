@@ -49,7 +49,9 @@ if ($('profileCalc')) {
     $('profileTable').style.display = '';
     $('pt-reg').innerHTML = `<span class="badge ${regCls}">${reg}</span>`;
     $('pt-period').textContent = period;
-    $('pt-due').textContent = monthly ? 'آخر يوم من الشهر التالي لنهاية كل شهر' : 'آخر يوم من الشهر التالي لنهاية كل ربع (بعد 30/6، 30/9، 31/12، 30/4 تقريباً بحسب الربع)';
+    $('pt-due').innerHTML = monthly
+      ? 'موعد الاستحقاق (التقديم والسداد): آخر يوم من الشهر التالي لنهاية كل شهر — نهاية الفترة أولاً، والاستحقاق بعده بشهر.'
+      : 'موعد الاستحقاق (التقديم والسداد): آخر يوم من الشهر التالي لنهاية الربع — للربع الأول 30 أبريل، الثاني 31 يوليو، الثالث 31 أكتوبر، الرابع 31 يناير.';
     $('pt-cash').innerHTML = `<span class="badge ${cashOk ? 'b-ok' : 'b-bad'}">${cash}</span>`;
     let note = '';
     if (act === 'mixed') note = 'نشاطك مختلط: طبّق «الخصم النسبي» من صفحة الاحتساب العكسي — ضريبة المصروفات العامة تُخصم بنسبة الخضوع فقط، وتُسوَّى سنوياً.';
@@ -68,9 +70,16 @@ if ($('profileCalc')) {
 /* ---------- Calculator ---------- */
 const calcRates = { calcMode: 0 };
 if ($('calcBtn')) {
+  // Calculator inputs are never persisted (see NO_STORE_IDS in core.js).
+  // Reset qty/disc AFTER core.js load() has applied any stale stored values,
+  // so old saved quantities/discounts can never drift the results.
+  onReady(() => {
+    if ($('ccQty')) $('ccQty').value = 1;
+    if ($('ccDisc')) $('ccDisc').value = 0;
+  });
   $('calcBtn').addEventListener('click', () => {
     const mode = segVal('calcMode'), rk = segVal('calcRate');
-    const price = +$('ccPrice').value || 0, qty = +$('ccQty').value || 1, disc = +$('ccDisc').value || 0;
+    const price = +(String($('ccPrice').value || '').replace(/,/g, '')) || 0, qty = +$('ccQty').value || 1, disc = +$('ccDisc').value || 0;
     if (price <= 0) { $('calcOut').innerHTML = '<div class="result bad"><b>أدخل مبلغاً صحيحاً أكبر من صفر.</b></div>'; return; }
     const rate = rk === 'exempt' ? 0 : (+rk) / 100;
     let before, vat, total, formula;
@@ -98,7 +107,7 @@ if ($('calcBtn')) {
   $('calcSample').addEventListener('click', () => {
     document.querySelector('#calcMode [data-v="in"]').click();
     document.querySelector('#calcRate [data-v="15"]').click();
-    $('ccPrice').value = 1150; $('ccQty').value = 1; $('ccDisc').value = 0; $('calcBtn').click();
+    $('ccPrice').value = 1150; $('ccQty').value = 1; $('ccDisc').value = 0; save(); $('calcBtn').click();
   });
   const calcClear = $('calcClear');
   if (calcClear) calcClear.addEventListener('click', () => {
@@ -150,8 +159,22 @@ liveReturnVat();
 const months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 if ($('retMonth')) {
   $('retMonth').innerHTML = months.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
-  $('retMonth').value = 6;
 }
+function syncReturnPeriodUI() {
+  const quarterly = $('retPeriodType') && $('retPeriodType').value === 'quarterly';
+  if ($('retQuarter')) $('retQuarter').style.display = quarterly ? '' : 'none';
+  if ($('retMonth')) $('retMonth').style.display = quarterly ? 'none' : '';
+}
+if ($('retPeriodType')) $('retPeriodType').addEventListener('change', syncReturnPeriodUI);
+// Default to the CURRENT period (overrides any stale saved period on load).
+(function initReturnPeriod() {
+  const n = new Date();
+  if ($('retPeriodType')) $('retPeriodType').value = 'quarterly';
+  if ($('retQuarter')) $('retQuarter').value = Math.floor(n.getMonth() / 3) + 1;
+  if ($('retMonth')) $('retMonth').value = n.getMonth() + 1;
+  if ($('retYear')) $('retYear').value = n.getFullYear();
+  syncReturnPeriodUI();
+})();
 if ($('retQuarter')) $('retQuarter').addEventListener('change', () => { const q = +$('retQuarter').value; if ($('retMonth')) $('retMonth').value = q * 3; });
 
 function dueDateText() {
@@ -199,6 +222,10 @@ function runReturn(opts) {
   if (adj >= 15000) h += `<div class="result bad"><b>تنبيه — نقص 15,000 ريال فأكثر:</b> التصحيح (${fmt(adj)} ريال) لا يُسوّى في الإقرار الحالي. وفق دليل الهيئة (البند 5.2) أشعر الهيئة خلال 20 يوماً من علمك بالخطأ وصحّح الإقرار الأصلي إلكترونياً عبر البوابة — ستصدر الهيئة تقييماً جديداً بموعد سداد جديد.</div>`;
   else if (adj <= -15000) h += `<div class="result warn"><b>تنبيه — زيادة 15,000 ريال فأكثر:</b> الضريبة الزائدة المصححة (${fmt(-adj)} ريال) لا تُوضع كتسوية صافية واحدة هنا؛ صحّحها بتعديل الخانات المقابلة في الإقرار التالي (تخفيض ضريبة مخرجات الفترة الحالية و/أو زيادة ضريبة المدخلات المدرجة خطأً سابقاً) وفق البند 5.1.1. لا يلزم إشعار الهيئة بالزيادة.</div>`;
   else if (adj !== 0) h += `<div class="note">التصحيح ضمن حد القيمة المنخفضة (أقل من 15,000 ريال) — يُسوّى في الإقرار الحالي وفق البندين 5.1.1 (زيادة) و5.3 (نقص). راجع الحالات الكاملة في صفحة الأدلة والغرامات.</div>`;
+  const _ry = +($('retYear')?.value || 2026);
+  const _endD = $('retPeriodType').value === 'quarterly' ? new Date(_ry, +$('retQuarter').value * 3, 0) : new Date(_ry, +$('retMonth').value, 0);
+  const _today = new Date(); _today.setHours(0, 0, 0, 0);
+  if (_endD < _today) h += `<div class="note"><b>تنبيه هادئ:</b> هذه فترة منتهية (انتهت ${_endD.getDate()} ${months[_endD.getMonth()]} ${_endD.getFullYear()}) وموعد استحقاقها كان ${txt} — تحقق من التقديم قبل أي غرامات تأخير.</div>`;
   if (pRcmV > 0) h += `<div class="note">أُثبت الاحتساب العكسي في الجانبين: خرج + ضريبة مستحقة على المبيعات، ودخل − ضريبة قابلة للخصم على المشتريات بنفس المبلغ (${fmt(pRcmV * RATE)} ريال) — أثره الصافي صفر إذا كان نشاطك خاضعاً بالكامل، ويظهر الفرق مع الخصم النسبي.</div>`;
   if (sExV > 0) h += `<div class="note">لديك مبيعات معفاة (${fmt(sExV)} ريال): تأكد من عدم خصم ضريبة المدخلات المرتبطة بها، وطبّق الخصم النسبي على المصروفات العامة من صفحة الاحتساب العكسي.</div>`;
   out.innerHTML = h;

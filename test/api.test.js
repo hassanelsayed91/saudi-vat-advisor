@@ -330,6 +330,13 @@ test('trust pages (contact/about/privacy/terms), clean titles and footer disclai
   assert.ok(pricing.includes('مقارنة الباقات') && pricing.includes('التجربة 30 يومًا'), 'pricing comparison table present');
   const heroJs = await (await rawGet('/assets/js/hero-anim.js')).text();
   assert.ok(heroJs.includes('dueCountText'), 'due counter logic present');
+  assert.ok(home.includes('id="adminFootLink" style="display:none"'), 'admin footer link hidden for guests');
+  const terms = await (await rawGet('/terms')).text();
+  assert.ok(terms.includes('113.85') && terms.includes('1,138.50') && terms.includes('286.35') && terms.includes('2,863.50'), 'terms state the same VAT-inclusive prices');
+  assert.ok(/آخر تحديث للموقع: \S+ \d{4}/.test(terms), 'terms page carries dynamic footer date');
+  const cssText = await (await rawGet('/assets/css/style.css')).text();
+  assert.ok(cssText.includes('@page'), 'print CSS defines @page margins');
+  assert.ok(cssText.includes('#genPreview svg'), 'QR size constrained in preview/print');
 });
 
 test('new registrations get a 30-day trial; stored expiry keeps original length for older accounts', async () => {

@@ -11,7 +11,7 @@ const r2 = n => Math.round((+n || 0) * 100) / 100;
 const STORE_KEY = 'saudiVatAdvisorV1';
 const HANDOFF_KEY = 'vatHandoffV1';
 /* Never persist credentials or free-text letter drafts in localStorage. */
-const NO_STORE_IDS = new Set(['loginEmail', 'loginPass', 'regName', 'regEmail', 'regPass', 'regCompany', 'pwCurrent', 'pwNew', 'teamEmail', 'redeemCode', 'letOut']);
+const NO_STORE_IDS = new Set(['loginEmail', 'loginPass', 'regName', 'regEmail', 'regPass', 'regCompany', 'pwCurrent', 'pwNew', 'teamEmail', 'redeemCode', 'letOut', 'ccPrice', 'ccQty', 'ccDisc', 'ccFx']);
 
 function onReady(fn) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);

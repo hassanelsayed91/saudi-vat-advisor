@@ -63,6 +63,7 @@
       }
     }
     renderSavePill();
+    const afl = $('adminFootLink'); if (afl) afl.style.display = currentUser ? '' : 'none';
     renderGuestBanner();
     renderTour();
   }
@@ -154,9 +155,16 @@
       afterAuth('تم إنشاء حسابك — فترتك المجانية (30 يوماً) بدأت الآن');
     } catch (e) { authError(e, 'تعذر إنشاء الحساب'); if (btn) btn.disabled = false; }
   }
+  function clearAccountFields() {
+    ['newCoName', 'newCoVat', 'newCoSupplies', 'teamEmail', 'pwCurrent', 'pwNew'].forEach(id => { const el = $(id); if (el) el.value = ''; });
+    const tr = $('teamRole'); if (tr) tr.value = 'admin';
+    try { saveValues({ newCoName: '', newCoVat: '', newCoSupplies: '', teamEmail: '' }); } catch (e) { /* storage unavailable */ }
+  }
+
   async function logout() {
     try { await api('/api/auth/logout', { method: 'POST' }); } catch (e) {}
     currentUser = null; currentUsage = null; currentCompanies = []; currentRecords = [];
+    clearAccountFields();
     renderAuthArea(); renderAccount();
     if (typeof renderPlans === 'function') renderPlans(plansCache || FALLBACK_PLANS);
     toast2('تم تسجيل الخروج');
@@ -180,6 +188,12 @@
   }
 
   /* ---------- account panel (/app/account) ---------- */
+  function trialTotalDays(u) { return Math.round(((u.trialEndsAt || 0) - (u.createdAt || 0)) / 86400000) || 30; }
+  function trialSuffix() {
+    return trialTotalDays(currentUser) === 30
+      ? 'من أصل 30 يوماً'
+      : '(بمدتها الأصلية قبل تحديث سياسة التجربة إلى 30 يوماً)';
+  }
   function planBadge() {
     if (!currentUser) return '';
     let extra = '';
@@ -197,7 +211,7 @@
     const lim = currentUser.limits || {};
     box.innerHTML = `<div class="result">
       <b>${esc(currentUser.name)}</b> — باقتك الحالية: ${planBadge()}
-      <div class="help">${currentUser.effectivePlan === 'trial' ? `فترة التجربة المجانية: متبقي <b>${currentUser.trialDaysLeft} يوم</b> من أصل ${Math.round(((currentUser.trialEndsAt || 0) - (currentUser.createdAt || 0)) / 86400000) || 30} يوماً.` : currentUser.effectivePlan === 'free' ? 'فترة التجربة انتهت — أنت على الباقة الأساسية المحدودة.' : 'اشتراكك مفعّل.'}
+      <div class="help">${currentUser.effectivePlan === 'trial' ? `فترة التجربة المجانية: متبقي <b>${currentUser.trialDaysLeft} يوم</b> ${trialSuffix()}.` : currentUser.effectivePlan === 'free' ? 'فترة التجربة انتهت — أنت على الباقة الأساسية المحدودة.' : 'اشتراكك مفعّل.'}
       · الشركات: ${lim.companies >= 999 ? 'بدون حد' : (lim.companies || 0)} · تدقيق الفواتير شهرياً: ${lim.invoiceAuditsPerMonth >= 99999 ? 'بدون حد' : (lim.invoiceAuditsPerMonth || 0)}</div>
       <div class="row"><a class="btn" href="/app/account">إدارة حسابي</a><a class="btn" href="/app/profile">ملف المنشأة</a></div>
     </div>`;
@@ -212,9 +226,14 @@
       if ($('companiesList')) $('companiesList').innerHTML = '<p class="sub">سجل دخولك لإدارة شركاتك من هنا.</p>';
       if ($('recordsList')) $('recordsList').innerHTML = '<p class="sub">إقراراتك وتقارير فواتيرك وخطاباتك المحفوظة ستظهر هنا.</p>';
       if ($('securityCard')) $('securityCard').style.display = 'none';
+      ['coFormCard', 'teamCard'].forEach(id => { const c = $(id); if (c) c.style.display = 'none'; });
+      const tcs = $('teamCompany'); if (tcs) tcs.innerHTML = '';
+      const tm = $('teamMembers'); if (tm) tm.innerHTML = '';
+      clearAccountFields();
       renderTeam();
       return;
     }
+    ['coFormCard', 'teamCard'].forEach(id => { const c = $(id); if (c) c.style.display = ''; });
     if ($('securityCard')) $('securityCard').style.display = '';
     const lim = currentUser.limits || {};
     const u = currentUsage || {};
@@ -224,7 +243,7 @@
         <div><b style="font-size:20px">${esc(currentUser.name)}</b><br><span class="help">${esc(currentUser.email)} — عضو منذ ${new Date(currentUser.createdAt).toLocaleDateString('ar-SA')}</span></div>
         ${planBadge()}
       </div>
-      ${currentUser.effectivePlan === 'trial' ? `<div class="note">فترة التجربة المجانية: متبقي <b>${currentUser.trialDaysLeft} يوم</b> من أصل ${Math.round(((currentUser.trialEndsAt || 0) - (currentUser.createdAt || 0)) / 86400000) || 30} يوماً. قبل انتهائها يمكنك التفعيل عبر كود أو بوابة الدفع (قريباً) — وبدون تفعيل تنتقل تلقائياً للباقة الأساسية المجانية المحدودة. <a href="/pricing">عرض الباقات والتفعيل</a></div>` : ''}
+      ${currentUser.effectivePlan === 'trial' ? `<div class="note">فترة التجربة المجانية: متبقي <b>${currentUser.trialDaysLeft} يوم</b> ${trialSuffix()}. قبل انتهائها يمكنك التفعيل عبر كود أو بوابة الدفع (قريباً) — وبدون تفعيل تنتقل تلقائياً للباقة الأساسية المجانية المحدودة. <a href="/pricing">عرض الباقات والتفعيل</a></div>` : ''}
       ${currentUser.effectivePlan === 'free' ? `<div class="result warn"><b>انتهت فترتك المجانية التجريبية.</b> أنت الآن على الباقة الأساسية المحدودة. فعّل Pro أو Business من <a href="/pricing">صفحة الباقات والاشتراك</a> لاستعادة الحدود الكاملة.</div>` : ''}
       <div class="grid3" style="margin-top:14px">
         <div><b>شركات محفوظة</b><div class="help">${currentCompanies.length} / ${lim.companies >= 999 ? 'بدون حد' : lim.companies}</div>${bar(currentCompanies.length, lim.companies)}</div>
@@ -306,8 +325,8 @@
       if (pl.key === 'trial') { price = 'مجاني 30 يوماً'; yearly = '<div class="help">بدون بطاقة ائتمان — ابدأ فوراً</div>'; }
       else if (billingCycle === 'yearly') {
         const inc = n => (Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        price = `${inc(pl.yearlySAR * 1.15 / 12)} ريال/شهر شامل الضريبة`;
-        yearly = `<div class="help">تُدفع سنوياً (${inc(pl.yearlySAR * 1.15)} ريال شامل الضريبة) — توفير ${inc((pl.monthlySAR * 12 - pl.yearlySAR) * 1.15)} ريال شامل الضريبة</div>`;
+        price = `${inc(pl.yearlySAR * 1.15)} ريال/سنة شامل الضريبة`;
+        yearly = `<div class="help">تُدفع دفعة واحدة سنوياً — توفير ${inc((pl.monthlySAR * 12 - pl.yearlySAR) * 1.15)} ريال شامل الضريبة مقارنة بالدفع الشهري</div>`;
       } else {
         const inc = n => (Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         price = `${inc(pl.monthlySAR * 1.15)} ريال/شهر شامل الضريبة`;
@@ -456,6 +475,7 @@
       try {
         await api('/api/account', { method: 'DELETE', body: JSON.stringify({ password: pw }) });
         currentUser = null; currentUsage = null; currentCompanies = []; currentRecords = [];
+    clearAccountFields();
         $('pwCurrent').value = ''; $('pwNew').value = '';
         renderAuthArea(); renderAccount(); renderPlans(plansCache || FALLBACK_PLANS);
         toast2('تم حذف الحساب وكل بياناته');

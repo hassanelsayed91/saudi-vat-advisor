@@ -150,7 +150,7 @@
       <table><tr><th>#</th><th>الوصف</th><th>الكمية</th><th>السعر قبل الضريبة</th><th>الضريبة</th><th>الصافي</th><th>الضريبة</th><th>الإجمالي</th></tr>${rows}</table>
       <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:14px">
         <div style="max-width:420px">
-          ${qrText ? `<div>${qrSvg(qrText, 3)}</div><div class="help">رمز QR — صيغة TLV لهيئة ZATCA (المرحلة الأولى). التوقيع الرقمي والربط (المرحلة الثانية) يتطلبان نظام فوترة معتمداً متصلاً بالهيئة.</div>` : ''}
+          ${qrText ? `<div>${qrSvg(qrText, 2)}</div><div class="help">رمز QR — صيغة TLV لهيئة ZATCA (المرحلة الأولى). التوقيع الرقمي والربط (المرحلة الثانية) يتطلبان نظام فوترة معتمداً متصلاً بالهيئة.</div>` : ''}
           ${$('genNotes').value ? `<div class="note">${esc($('genNotes').value)}</div>` : ''}
         </div>
         <table style="width:300px;margin-top:0">
@@ -189,6 +189,18 @@
     setTimeout(() => document.body.classList.remove('print-doc'), 800);
   }
   onEv('genPrint', 'click', () => { renderGen(); printDoc(); });
+  onEv('genPdf', 'click', () => {
+    renderGen();
+    const prev = $('genPreview');
+    if (!prev) return;
+    const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة</title>'
+      + '<style>@page{margin:12mm}body{font-family:Tahoma,Arial,sans-serif;direction:rtl;color:#000;padding:4mm}table{width:100%;border-collapse:collapse;margin-top:10px}td,th{border:1px solid #bbb;padding:6px 8px;text-align:right;font-size:13px}svg{width:30mm;height:auto}</style></head><body>'
+      + prev.innerHTML + '</body></html>';
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    const w = window.open(url, '_blank');
+    if (!w) { toast2('تعذّر فتح نافذة المستند — اسمح بالنوافذ المنبثقة ثم حاول مجدداً'); return; }
+    w.addEventListener('load', () => setTimeout(() => w.print(), 350));
+  });
   onEv('genToInvoice', 'click', () => {
     if ($('genType').value !== 'quote') { toast2('حوّل نوع المستند إلى «عرض سعر» أولاً'); return; }
     $('genType').value = 'invoice'; $('genType').dispatchEvent(new Event('change'));
@@ -252,11 +264,13 @@
     const doc = {
       id: 'd' + Date.now(), kind: $('vchType').value === 'in' ? 'voucher-in' : 'voucher-out',
       no: $('vchRef').value || 'VCH-' + (genCounter++),
-      title: `${$('vchType').value === 'in' ? 'سند قبض' : 'سند صرف'} ${$('vchRef').value} — ${$('vchParty').value}`,
+      title: '',
       party: $('vchParty').value, date: $('vchDate').value, status: 'مدفوعة',
       totals: { net: amt, vat: 0, gross: amt }, createdAt: Date.now(),
     };
-    docs.unshift(doc); saveDocs(); renderDocs();
+    doc.title = `${$('vchType').value === 'in' ? 'سند قبض' : 'سند صرف'} ${doc.no} — ${$('vchParty').value}`;
+    $('vchRef').value = doc.no;
+    docs.unshift(doc); saveDocs(); renderDocs(); renderVoucher();
     track('doc', doc.title, { kind: doc.kind, gross: amt });
     toast2('تم حفظ السند');
   });
@@ -353,6 +367,7 @@
   }
   onEv('qrFile', 'change', async ev => {
     const f = ev.target.files[0]; if (!f) return;
+    const qn = $('qrFileName'); if (qn) qn.textContent = f.name;
     try {
       const isPdf = (f.name.split('.').pop() || '').toLowerCase() === 'pdf';
       const text = isPdf ? await qrFromPdfFile(f) : await qrFromImageFile(f);
@@ -606,6 +621,7 @@
   function normH(s) { return String(s ?? '').trim().toLowerCase().replace(/[ـ\s\-_()]/g, ''); }
   onEv('recFile', 'change', async ev => {
     const f = ev.target.files[0]; if (!f) return;
+    const rn = $('recFileName'); if (rn) rn.textContent = f.name;
     try {
       if (!window.XLSX) throw new Error('مكتبة Excel غير محمّلة.');
       let rows;
@@ -662,10 +678,12 @@
   }
   function initTools() {
     const setIfEmpty = (id, v) => { const el = $(id); if (el && !el.value) el.value = v; };
-    setIfEmpty('genDate', todayStr());
+    if ($('genDate')) $('genDate').value = todayStr();
     setIfEmpty('vchDate', todayStr());
     setIfEmpty('expDate', todayStr());
-    if ($('genDue') && !$('genDue').value) { const due = new Date(); due.setDate(due.getDate() + 30); $('genDue').value = due.toISOString().slice(0, 10); }
+    setIfEmpty('pctBase', '1000');
+    setIfEmpty('pctVal', '15');
+    if ($('genDue')) { const due = new Date(); due.setDate(due.getDate() + 30); $('genDue').value = due.toISOString().slice(0, 10); }
     prefillGen();
     if ($('genItems') && !$('genItems').children.length) addGenItem('', 1, '', 15);
     renderGen(); renderVoucher(); renderDocs(); renderExpTotals();
