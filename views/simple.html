@@ -1,0 +1,92 @@
+  <!-- Step 1: upload -->
+  <div class="card" id="simpleStep1">
+    <h2><span class="stepnum">1</span> ارفع ملفاتك</h2>
+    <p class="sub">ملف مبيعات وملف مشتريات (Excel أو CSV أو PDF) — أو ملف واحد فيه ورقتان (مبيعات/مشتريات). صف واحد لكل فاتورة.</p>
+    <label>الفترة الضريبية</label>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+      <select id="simplePeriodType" aria-label="نوع الفترة"><option value="quarterly">ربع سنوية</option><option value="monthly">شهرية</option></select>
+      <select id="simplePeriodSel" aria-label="الربع أو الشهر"></select>
+      <input type="number" id="simpleYear" aria-label="السنة">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <div class="dropzone" id="simpleDropSales" role="button" tabindex="0">
+          <div style="font-size:28px;font-weight:900;color:var(--green)">⇪</div>
+          <b>ملف المبيعات</b>
+          <div class="help">اسحب هنا أو اضغط للاختيار</div>
+        </div>
+        <input type="file" id="simpleSalesFile" accept=".xlsx,.xls,.csv,.pdf" style="margin-top:8px">
+        <div id="simpleSalesName" class="help"></div>
+      </div>
+      <div>
+        <div class="dropzone" id="simpleDropPurch" role="button" tabindex="0">
+          <div style="font-size:28px;font-weight:900;color:var(--green)">⇪</div>
+          <b>ملف المشتريات</b>
+          <div class="help">اسحب هنا أو اضغط للاختيار</div>
+        </div>
+        <input type="file" id="simplePurchFile" accept=".xlsx,.xls,.csv,.pdf" style="margin-top:8px">
+        <div id="simplePurchName" class="help"></div>
+      </div>
+    </div>
+    <div class="note">ملفك يُقرأ في متصفحك ولا يغادر جهازك، ولا نطلب كلمة مرور الهيئة.</div>
+    <div class="row">
+      <button class="btn btn-primary" id="simpleProcess" type="button" disabled>صنِّف وراجِع</button>
+      <button class="btn" id="simpleSample" type="button">جرّب ببيانات تجريبية</button>
+      <button class="btn btn-danger" id="simpleClear1" type="button" style="display:none">مسح الملفات</button>
+      <span class="badge b-warn" id="simpleSampleBadge" style="display:none">بيانات تجريبية</span>
+    </div>
+  </div>
+
+  <!-- Step 2: review -->
+  <div class="card hidden" id="simpleStep2">
+    <h2><span class="stepnum">2</span> مراجعة الأخطاء قبل النتيجة</h2>
+    <p class="sub">راجع هذا الملخص قبل ظهور أي رقم نهائي — نوعية المشاكل وعدد الصفوف المتأثرة:</p>
+    <div id="simpleReviewSummary"></div>
+    <div id="simpleIssues" style="margin-top:10px"></div>
+    <div id="simpleReviewOk" class="result" style="display:none"><b>تم تصنيف ملفك بدون مشاكل</b> — يمكنك عرض النتيجة.</div>
+    <div id="simpleBlocked" style="display:none">
+      <div class="result bad"><b>لا يمكن إظهار صافي نهائي قبل معالجة ما يلي:</b><div id="simpleBlockedList"></div></div>
+      <div class="row">
+        <button class="btn btn-primary" id="simpleFixAdvanced" type="button">صحّح في الوضع المتقدم</button>
+        <button class="btn" id="simpleShowMapping" type="button">عدّل مطابقة الأعمدة هنا</button>
+      </div>
+    </div>
+    <div id="simpleWarnActions" style="display:none">
+      <div class="note"><b>تنبيه:</b> المشاكل أعلاه غير مانعة حسابياً، لكن النتيجة ستكون <b>مبدئية</b> — راجعها مع محاسبك قبل أي اعتماد.</div>
+      <div class="row">
+        <button class="btn btn-primary" id="simpleContinue" type="button">متابعة رغم ذلك — اعرض النتيجة المبدئية</button>
+        <button class="btn" id="simpleFixAdvanced2" type="button">صحّح في الوضع المتقدم</button>
+        <button class="btn" id="simpleShowMapping2" type="button">عدّل مطابقة الأعمدة هنا</button>
+      </div>
+    </div>
+    <div class="row" id="simpleOkActions" style="display:none">
+      <button class="btn btn-primary" id="simpleShowResult" type="button">اعرض النتيجة</button>
+    </div>
+  </div>
+
+  <!-- Step 3: result -->
+  <div class="card hidden" id="simpleStep3">
+    <h2><span class="stepnum">3</span> النتيجة</h2>
+    <div id="simpleResultBadge" class="badge b-warn" style="display:none;margin-bottom:8px">بيانات تجريبية — ليست أرقامك الحقيقية</div>
+    <div id="simplePrelimBadge" class="badge b-warn" style="display:none;margin-bottom:8px">نتيجة مبدئية — وُجدت تنبيهات لم تُعالج</div>
+    <div class="result" style="text-align:center;padding:20px 14px">
+      <div class="help" id="resPeriod">الفترة الضريبية</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:460px;margin:12px auto 4px">
+        <div><div class="help">ضريبة المخرجات</div><b class="num" id="resOutVat" style="font-size:20px">0</b></div>
+        <div><div class="help">ضريبة المدخلات القابلة للخصم</div><b class="num" id="resInVat" style="font-size:20px">0</b></div>
+      </div>
+      <div class="help" id="resNetLabel">صافي الضريبة المستحق</div>
+      <div id="resNet" class="num" style="font-size:36px;font-weight:900;color:var(--green);line-height:1.5">0 ريال</div>
+      <div class="help" id="resDue"></div>
+    </div>
+    <p class="help">نتيجة مبدئية للمراجعة، والاعتماد النهائي عليك أو على محاسبك المرخص. مستشار ضريبة القيمة المضافة أداة مساعدة مستقلة — ليست تابعة لهيئة الزكاة والضريبة والجمارك (ZATCA) ولا تمثلها.</p>
+    <div class="row">
+      <button class="btn btn-primary" id="simpleDetails" type="button">شوف تفاصيل الإقرار</button>
+      <button class="btn" id="simpleExcel" type="button">صدّر Excel</button>
+      <button class="btn" id="simplePdf" type="button">صدّر PDF</button>
+      <button class="btn btn-danger" id="simpleRestart" type="button">ابدأ من جديد</button>
+    </div>
+  </div>
+
+  <!-- Advanced engine (hidden; drives the simple flow, shown for mapping fixes) -->
+  <!--ENGINE-->

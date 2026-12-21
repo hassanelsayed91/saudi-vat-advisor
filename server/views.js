@@ -318,6 +318,7 @@ function renderApp(panelKey) {
     </div>
   </div>
   <div id="guestBanner" class="guest-banner no-print" hidden></div>
+  ${modeBar('advanced')}
   ${loadView('pages/' + panelKey + '.html')}
 </main>`;
   return layout({
@@ -334,6 +335,13 @@ function renderApp(panelKey) {
   });
 }
 
+function modeBar(active) {
+  return `<div class="mode-switch no-print" role="group" aria-label="وضع الاستخدام">
+    <a href="/app/simple" class="${active === 'simple' ? 'on' : ''}">الوضع البسيط</a>
+    <a href="/app/profile" class="${active === 'advanced' ? 'on' : ''}">الوضع المتقدم</a>
+  </div>`;
+}
+
 function renderToolPage(slug) {
   const t = TOOLS_SUBPAGES[slug];
   const content = `<main class="wrap" id="appMain">
@@ -345,6 +353,7 @@ function renderToolPage(slug) {
   </div>
   <div id="guestBanner" class="guest-banner no-print" hidden></div>
   <p style="margin:10px 0 0"><a class="btn btn-sm" href="/app/tools">← كل الأدوات والمستندات</a></p>
+  ${modeBar('advanced')}
   <section class="panel active" id="panel-tools">
 ${loadView('pages/tools/' + slug + '.html')}
   </section>
@@ -359,6 +368,41 @@ ${loadView('pages/tools/' + slug + '.html')}
     nav: appNav('tools'),
     content,
     scripts: t.scripts || [],
+    noindex: true,
+  });
+}
+
+function renderSimplePage() {
+  // The simple wizard reuses the advanced import engine verbatim (same
+  // classification code = identical numbers): embed its markup hidden and
+  // drive it via its own DOM (file input, mapping selects, impOut/totals).
+  const engineInner = loadView('pages/import.html')
+    .replace(/^<section[^>]*>\s*/, '')
+    .replace(/<\/section>\s*$/, '');
+  const simpleView = loadView('simple.html').replace('<!--ENGINE-->', () => `<div class="simple-engine" id="simpleEngine">\n${engineInner}\n</div>`);
+  const content = `<main class="wrap" id="appMain">
+  <div class="page-head no-print">
+    <div>
+      <h1>الوضع البسيط — من ملفاتك إلى نتيجتك</h1>
+      <p>ارفع ملفات المبيعات والمشتريات، راجع أي مشاكل قبل النتيجة، ثم اعرض الضريبة والصافي في بطاقة واحدة — نفس محرك التصنيف في الوضع المتقدم تماماً.</p>
+    </div>
+  </div>
+  <div id="guestBanner" class="guest-banner no-print" hidden></div>
+  ${modeBar('simple')}
+  <section class="panel active" id="panel-simple">
+${simpleView}
+  </section>
+</main>`;
+  return layout({
+    title: 'الوضع البسيط — مستشار ضريبة القيمة المضافة — السعودية',
+    description: 'الوضع البسيط: ارفع كشوف المبيعات والمشتريات (Excel/CSV/PDF) فيُصنَّف محلياً داخل متصفحك، تراجع الأخطاء أولاً، ثم تظهر ضريبة المخرجات والمدخلات والصافي مع موعد الاستحقاق.',
+    page: 'app',
+    panel: 'simple',
+    bodyClass: 'app-page',
+    header: appHeader(),
+    nav: appNav('simple'),
+    content,
+    scripts: ['/assets/js/vendor/xlsx.full.min.js', '/assets/js/vendor/pdf.min.js', '/assets/js/import.js', '/assets/js/simple.js'],
     noindex: true,
   });
 }
@@ -416,6 +460,11 @@ function route(req, res, url, ctx) {
   const toolMatch = pathname.match(/^\/app\/tools\/([a-z-]+)$/);
   if (toolMatch && TOOLS_SUBPAGES[toolMatch[1]]) {
     sendHtml(req, res, 200, renderToolPage(toolMatch[1]));
+    return true;
+  }
+
+  if (pathname === '/app/simple') {
+    sendHtml(req, res, 200, renderSimplePage());
     return true;
   }
 

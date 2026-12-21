@@ -342,6 +342,27 @@ test('new registrations get a 30-day trial; stored expiry keeps original length 
   assert.ok(!JSON.stringify(r.data).includes('90 يوم'), 'no stale 90-day wording in registration payload');
 });
 
+test('simple mode page exists with 3-step wizard and mode switcher', async () => {
+  const res = await rawGet('/app/simple');
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.match(html, /<meta name="robots" content="noindex,nofollow">/);
+  assert.ok(html.includes('<section class="panel active" id="panel-simple">'), 'simple panel section');
+  for (const id of ['simpleStep1', 'simpleStep2', 'simpleStep3', 'simpleSalesFile', 'simplePurchFile', 'simpleProcess', 'simpleSample', 'simpleEngine', 'impFile']) {
+    assert.ok(html.includes(`id="${id}"`), 'simple page has #' + id);
+  }
+  assert.ok(html.includes('href="/app/simple"'), 'mode switch present on simple page');
+  assert.ok(html.includes('/assets/js/simple.js?v='), 'simple.js loaded');
+  assert.ok(html.includes('/assets/js/import.js?v='), 'shared import engine loaded');
+  assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(html), 'no inline scripts on simple page');
+  const home = await (await rawGet('/')).text();
+  assert.ok(home.includes('href="/app/simple"'), 'home links to simple mode');
+  assert.ok(home.includes('الوضع المتقدم — كل الأدوات'), 'home links to advanced mode');
+  assert.ok(home.includes('الوضع البسيط — ارفع ملفك وتظهر الضريبة'), 'home hero simple-mode button wording');
+  const appPage = await (await rawGet('/app/profile')).text();
+  assert.ok(appPage.includes('href="/app/simple"'), 'workspace pages carry the mode switch');
+});
+
 test('correction guide follows ZATCA guideline (May 2026, sec. 5) and home states independence honestly', async () => {
   const guide = await (await rawGet('/app/guide')).text();
   assert.ok(!guide.includes('ما لا يتجاوز 5,000 ريال يُسوَّى'), 'old flat 5,000 rule removed from guide');

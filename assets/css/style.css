@@ -465,3 +465,13 @@ a.feat-card:hover{transform:translateY(-2px);border-color:var(--teal);box-shadow
   .hs-net.done{animation:none}
 }
 
+/* ---------- Simple mode (/app/simple) + mode switch ---------- */
+.mode-switch{display:inline-flex;gap:4px;background:var(--track);border:1px solid var(--line);border-radius:999px;padding:4px;margin:10px 0 2px}
+.mode-switch a{padding:6px 14px;border-radius:999px;font-weight:700;font-size:13px;color:var(--muted);text-decoration:none}
+.mode-switch a.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(18,40,30,.12)}
+.simple-engine{display:none}
+.simple-engine.show{display:block;margin-top:14px}
+@media print{
+  body.print-simple #panel-simple>.card:not(#simpleStep3),body.print-simple .simple-engine,body.print-simple .mode-switch{display:none!important}
+}
+
