@@ -24,6 +24,22 @@
   const FINAL_NET = 1800;
   let runToken = 0;
   let netCur = 0;
+  let formShiftX = 0;
+
+  /* At the end the completed form glides to the stage centre (the card
+     source column is empty by then). Shift is measured from live rects so
+     it works at any viewport width; on mobile the form is already centred. */
+  function centerForm(instant) {
+    const form = scene.querySelector('.hs-form');
+    const stage = scene.querySelector('.hs-stage');
+    if (!form || !stage) return;
+    const fr = form.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    const delta = (sr.left + sr.width / 2) - (fr.left + fr.width / 2);
+    formShiftX += delta;
+    if (instant) form.style.transition = 'none';
+    form.style.transform = `translateX(${formShiftX}px)`;
+    if (instant) { void form.offsetWidth; form.style.transition = ''; }
+  }
 
   function tweenNet(target) {
     const el = $('hsNetVal');
@@ -69,6 +85,9 @@
     });
     const net = $('hsNet');
     if (net) net.classList.remove('done');
+    const formEl = scene.querySelector('.hs-form');
+    if (formEl) formEl.style.transform = '';
+    formShiftX = 0;
     const nv = $('hsNetVal');
     if (nv) nv.textContent = '0 ريال';
     netCur = 0;
@@ -87,6 +106,7 @@
     if (net) net.classList.add('done');
     const fin = $('hsFinish');
     if (fin) fin.classList.add('show');
+    centerForm(true);
   }
 
   function fly(card, boxEl, myToken) {
@@ -128,7 +148,16 @@
     if (net) net.classList.add('done');
     const fin = $('hsFinish');
     if (fin) fin.classList.add('show');
+    centerForm(false);
   }
+
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    const net = $('hsNet');
+    if (!net || !net.classList.contains('done')) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => centerForm(true), 180);
+  });
 
   const replay = $('hsReplay');
   if (replay) replay.addEventListener('click', () => { if (reduceMotion) finalState(); else run(); });

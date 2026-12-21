@@ -415,7 +415,7 @@ a.feat-card:hover{transform:translateY(-2px);border-color:var(--teal);box-shadow
 .hero-copy p{margin:0}
 .hero-scene-col{min-width:0}
 .hs-stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;align-items:start;background:var(--track);border:1px solid var(--line);border-radius:18px;padding:12px}
-.hs-form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0}
+.hs-form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-width:0;transition:transform .95s cubic-bezier(.22,.61,.36,1);will-change:transform}
 .hs-form-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
 .hs-boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .hs-box{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:7px 9px;display:flex;flex-direction:column;gap:1px;transition:border-color .35s,box-shadow .35s}
@@ -460,6 +460,7 @@ a.feat-card:hover{transform:translateY(-2px);border-color:var(--teal);box-shadow
 }
 @media (prefers-reduced-motion: reduce){
   .hs-finish{opacity:1;transform:none}
+  .hs-form{transition:none}
   .hs-net.done{animation:none}
 }
 
