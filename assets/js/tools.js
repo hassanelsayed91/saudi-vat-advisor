@@ -148,16 +148,16 @@
         ${$('genRef').value ? `<br><b>مرجع المستند الأصلي:</b> ${esc($('genRef').value)}` : ''}
       </div>
       <table><tr><th>#</th><th>الوصف</th><th>الكمية</th><th>السعر قبل الضريبة</th><th>الضريبة</th><th>الصافي</th><th>الضريبة</th><th>الإجمالي</th></tr>${rows}</table>
-      <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:14px">
-        <div style="max-width:420px">
-          ${qrText ? `<div>${qrSvg(qrText, 2)}</div><div class="help">رمز QR — صيغة TLV لهيئة ZATCA (المرحلة الأولى). التوقيع الرقمي والربط (المرحلة الثانية) يتطلبان نظام فوترة معتمداً متصلاً بالهيئة.</div>` : ''}
+      <div style="display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:14px;align-items:flex-start">
+        <div style="min-width:260px">
+          <table style="width:300px;margin-top:0">
+            <tr><td>الإجمالي قبل الضريبة</td><td class="num">${fmt(t.net)}</td></tr>
+            <tr><td>ضريبة القيمة المضافة</td><td class="num">${fmt(t.vat)}</td></tr>
+            <tr class="total"><td>${isQuote ? 'الإجمالي التقديري' : 'المبلغ المستحق'}</td><td class="num">${fmt(t.gross)} ريال</td></tr>
+          </table>
           ${$('genNotes').value ? `<div class="note">${esc($('genNotes').value)}</div>` : ''}
         </div>
-        <table style="width:300px;margin-top:0">
-          <tr><td>الإجمالي قبل الضريبة</td><td class="num">${fmt(t.net)}</td></tr>
-          <tr><td>ضريبة القيمة المضافة</td><td class="num">${fmt(t.vat)}</td></tr>
-          <tr class="total"><td>${isQuote ? 'الإجمالي التقديري' : 'المبلغ المستحق'}</td><td class="num">${fmt(t.gross)} ريال</td></tr>
-        </table>
+        ${qrText ? `<div style="text-align:center"><div>${qrSvg(qrText, 2)}</div><div class="help" style="max-width:150px">رمز QR — صيغة TLV لهيئة ZATCA (المرحلة الأولى).</div></div>` : ''}
       </div>
       <div class="note"><b>المبلغ كتابةً:</b> ${tafqeet(t.gross)}</div>`;
   }
@@ -189,17 +189,185 @@
     setTimeout(() => document.body.classList.remove('print-doc'), 800);
   }
   onEv('genPrint', 'click', () => { renderGen(); printDoc(); });
-  onEv('genPdf', 'click', () => {
+  /* Clean standalone PDF: the invoice is drawn on a canvas (browser-shapes
+     Arabic text natively) and embedded into a minimal hand-built PDF, so the
+     file contains no browser header/footer, no site chrome and no URL. */
+  function loadImgEl(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('تعذّر تحميل الصورة'));
+      img.src = src;
+    });
+  }
+  function buildPdfBytes(jpegBytes, w, h) {
+    const enc = new TextEncoder();
+    const parts = [];
+    let len = 0;
+    const push = s => { const b = typeof s === 'string' ? enc.encode(s) : s; parts.push(b); len += b.length; };
+    const content = 'q\n595.28 0 0 841.89 0 0 cm\n/Im1 Do\nQ\n';
+    const objs = {
+      1: '<< /Type /Catalog /Pages 2 0 R >>',
+      2: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      3: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>',
+    };
+    push('%PDF-1.4\n');
+    const offsets = {};
+    const writeObj = (n, body) => { offsets[n] = len; push(n + ' 0 obj\n'); push(body); push('\nendobj\n'); };
+    writeObj(1, objs[1]); writeObj(2, objs[2]); writeObj(3, objs[3]);
+    offsets[4] = len;
+    push('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpegBytes.length + ' >>\nstream\n');
+    push(jpegBytes);
+    push('\nendstream\nendobj\n');
+    writeObj(5, '<< /Length ' + content.length + ' >>\nstream\n' + content + 'endstream');
+    const xrefPos = len;
+    let xref = 'xref\n0 6\n0000000000 65535 f \n';
+    for (let i = 1; i <= 5; i++) xref += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+    push(xref + 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF');
+    const out = new Uint8Array(len);
+    let at = 0;
+    parts.forEach(p => { out.set(p, at); at += p.length; });
+    return out;
+  }
+  async function downloadInvoicePdf() {
+    const type = $('genType').value;
+    const isQuote = type === 'quote';
+    const items = genItemsData();
+    if (!items.length) { toast2('أضف بنداً واحداً على الأقل قبل تنزيل PDF'); return; }
+    const t = totalsOf(items);
+    const qrText = (!isQuote && t.gross > 0 && $('genSellerVat').value.trim()) ? tlvEncode({
+      1: $('genSeller').value || '—', 2: $('genSellerVat').value.trim(),
+      3: new Date($('genDate').value || Date.now()).toISOString(),
+      4: String(t.gross), 5: String(t.vat),
+    }) : '';
+    const W = 1240, H = 1754, M = 80, CW = W - M * 2;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const x = cv.getContext('2d');
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#111'; x.textBaseline = 'top';
+    // header: seller (right, RTL reading start) + doc meta (left)
+    try { const logo = await loadImgEl('/assets/logo-192.png'); x.drawImage(logo, M + CW - 92, M - 6, 92, 92); } catch (e) {}
+    x.textAlign = 'right';
+    x.font = 'bold 34px Tahoma, Arial'; x.fillStyle = '#12362a';
+    x.fillText($('genSeller').value || 'اسم المنشأة/البائع', M + CW - 108, M + 2);
+    x.font = '22px Tahoma, Arial'; x.fillStyle = '#555';
+    x.fillText('رقم ضريبي: ' + ($('genSellerVat').value || '—'), M + CW - 108, M + 52);
+    if ($('genBranch').value) x.fillText('الفرع: ' + $('genBranch').value, M + CW - 108, M + 84);
+    x.textAlign = 'left';
+    x.font = 'bold 32px Tahoma, Arial'; x.fillStyle = '#0aa06e';
+    x.fillText(GEN_TYPES[type], M, M + 2);
+    x.font = '22px Tahoma, Arial'; x.fillStyle = '#333';
+    x.fillText('رقم: ' + ($('genNo').value || '—'), M, M + 52);
+    x.fillText('التاريخ: ' + ($('genDate').value || '—'), M, M + 84);
+    x.fillText((isQuote ? 'صالح حتى: ' : 'الاستحقاق: ') + ($('genDue').value || '—'), M, M + 116);
+    let y = M + 160;
+    x.strokeStyle = '#0aa06e'; x.lineWidth = 4;
+    x.beginPath(); x.moveTo(M, y); x.lineTo(M + CW, y); x.stroke();
+    y += 18;
+    // parties box
+    x.fillStyle = '#f2f6f4'; x.fillRect(M, y, CW, 118);
+    x.fillStyle = '#222'; x.font = '24px Tahoma, Arial'; x.textAlign = 'right';
+    const sellerLine = 'من: ' + ($('genSeller').value || '—') + ' (' + ($('genSellerVat').value || '—') + ')';
+    x.fillText(sellerLine, M + CW - 16, y + 16);
+    const buyerLine = 'إلى: ' + ($('genBuyer').value || '—') + ($('genBuyerVat').value ? ' — رقم ضريبي: ' + $('genBuyerVat').value : '');
+    x.fillText(buyerLine, M + CW - 16, y + 52);
+    if ($('genBuyerAddr').value) x.fillText($('genBuyerAddr').value, M + CW - 16, y + 86);
+    if ($('genRef').value) { x.font = '20px Tahoma, Arial'; x.fillText('مرجع المستند الأصلي: ' + $('genRef').value, M + CW - 16, y + 90); }
+    y += 140;
+    // items table (physical columns left→right; drawn for RTL reading)
+    const cols = [
+      { h: 'الإجمالي', w: 160, align: 'right' }, { h: 'الضريبة', w: 130, align: 'right' },
+      { h: 'الصافي', w: 160, align: 'right' }, { h: 'الضريبة %', w: 90, align: 'center' },
+      { h: 'السعر قبل الضريبة', w: 180, align: 'right' }, { h: 'الكمية', w: 100, align: 'center' },
+      { h: 'الوصف', w: CW - 160 - 130 - 160 - 90 - 180 - 100 - 60, align: 'right' }, { h: '#', w: 60, align: 'center' },
+    ];
+    const rowH = 46;
+    x.fillStyle = '#e9f6f0'; x.fillRect(M, y, CW, rowH);
+    x.font = 'bold 22px Tahoma, Arial'; x.fillStyle = '#12362a';
+    let cx = M + CW;
+    cols.forEach(c => { x.textAlign = c.align; x.fillText(c.h, cx - 10, y + 11); cx -= c.w; });
+    y += rowH;
+    x.font = '23px Tahoma, Arial'; x.fillStyle = '#222';
+    items.forEach((it, i) => {
+      const vals = [fmt(it.net + it.vat), fmt(it.vat), fmt(it.net), it.rate + '%', fmt(it.price), String(it.qty), it.desc, String(i + 1)];
+      let px = M + CW;
+      x.strokeStyle = '#ddd'; x.lineWidth = 1;
+      x.strokeRect(M, y, CW, rowH);
+      cols.forEach((c, ci) => {
+        if (ci > 0) { x.beginPath(); x.moveTo(px - cols[ci - 1].w, y); x.lineTo(px - cols[ci - 1].w, y + rowH); x.stroke(); }
+        x.textAlign = c.align;
+        x.fillText(vals[ci], px - 10, y + 11);
+        px -= c.w;
+      });
+      y += rowH;
+    });
+    y += 26;
+    // totals (right) beside QR (left) in one row
+    const totW = 440, totX = M + CW - totW;
+    const totRows = [
+      ['الإجمالي قبل الضريبة', fmt(t.net)], ['ضريبة القيمة المضافة', fmt(t.vat)],
+      [isQuote ? 'الإجمالي التقديري' : 'المبلغ المستحق', fmt(t.gross) + ' ريال'],
+    ];
+    totRows.forEach((r, ri) => {
+      const ry = y + ri * 48;
+      x.strokeStyle = '#ccc'; x.strokeRect(totX, ry, totW, 48);
+      x.textAlign = 'right'; x.font = (ri === 2 ? 'bold 25px' : '23px') + ' Tahoma, Arial';
+      x.fillStyle = ri === 2 ? '#0aa06e' : '#222';
+      x.fillText(r[0], totX + totW - 14, ry + 11);
+      x.textAlign = 'left'; x.fillText(r[1], totX + 14, ry + 11);
+    });
+    let bottomY = y + totRows.length * 48;
+    if (qrText) {
+      try {
+        const svgBlob = new Blob([qrSvg(qrText, 4)], { type: 'image/svg+xml' });
+        const url = URL.createObjectURL(svgBlob);
+        const qrImg = await loadImgEl(url);
+        const qs = 190;
+        x.drawImage(qrImg, M, y + 4, qs, qs);
+        URL.revokeObjectURL(url);
+        x.textAlign = 'center'; x.font = '17px Tahoma, Arial'; x.fillStyle = '#555';
+        x.fillText('رمز QR — TLV (المرحلة الأولى)', M + qs / 2, y + qs + 8);
+        bottomY = Math.max(bottomY, y + qs + 40);
+      } catch (e) { /* QR optional in PDF if svg load fails */ }
+    }
+    if ($('genNotes').value) {
+      x.textAlign = 'right'; x.font = '22px Tahoma, Arial'; x.fillStyle = '#333';
+      x.fillText($('genNotes').value, M + CW, bottomY + 30);
+      bottomY += 48;
+    }
+    x.fillStyle = '#f7faf8'; x.fillRect(M, bottomY + 16, CW, 64);
+    x.strokeStyle = '#bcd8c9'; x.strokeRect(M, bottomY + 16, CW, 64);
+    x.textAlign = 'right'; x.font = '23px Tahoma, Arial'; x.fillStyle = '#12362a';
+    x.fillText('المبلغ كتابةً: ' + tafqeet(t.gross), M + CW - 16, bottomY + 34);
+    const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.92));
+    const jpeg = new Uint8Array(await blob.arrayBuffer());
+    const pdf = buildPdfBytes(jpeg, W, H);
+    const pdfBlob = new Blob([pdf], { type: 'application/pdf' });
+    const noClean = String($('genNo').value || 'document').replace(/[^\w\-]+/g, '-');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(pdfBlob);
+    a.download = GEN_TYPES[type].replace(/\s+/g, '-') + '-' + noClean + '.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast2('تم تنزيل ملف PDF النظيف');
+  }
+  onEv('genPdf', 'click', async () => {
     renderGen();
-    const prev = $('genPreview');
-    if (!prev) return;
-    const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة</title>'
-      + '<style>@page{margin:12mm}body{font-family:Tahoma,Arial,sans-serif;direction:rtl;color:#000;padding:4mm}table{width:100%;border-collapse:collapse;margin-top:10px}td,th{border:1px solid #bbb;padding:6px 8px;text-align:right;font-size:13px}svg{width:30mm;height:auto}</style></head><body>'
-      + prev.innerHTML + '</body></html>';
-    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-    const w = window.open(url, '_blank');
-    if (!w) { toast2('تعذّر فتح نافذة المستند — اسمح بالنوافذ المنبثقة ثم حاول مجدداً'); return; }
-    w.addEventListener('load', () => setTimeout(() => w.print(), 350));
+    try { await downloadInvoicePdf(); }
+    catch (e) {
+      toast2('تعذّر إنشاء PDF: ' + e.message);
+      const prev = $('genPreview');
+      if (!prev) return;
+      const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة</title>'
+        + '<style>@page{margin:12mm}body{font-family:Tahoma,Arial,sans-serif;direction:rtl;color:#000;padding:4mm}table{width:100%;border-collapse:collapse;margin-top:10px}td,th{border:1px solid #bbb;padding:6px 8px;text-align:right;font-size:13px}svg{width:30mm;height:auto}</style></head><body>'
+        + prev.innerHTML + '</body></html>';
+      const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+      const w = window.open(url, '_blank');
+      if (w) w.addEventListener('load', () => setTimeout(() => w.print(), 350));
+    }
   });
   onEv('genToInvoice', 'click', () => {
     if ($('genType').value !== 'quote') { toast2('حوّل نوع المستند إلى «عرض سعر» أولاً'); return; }

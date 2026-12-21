@@ -61,6 +61,7 @@ function load() {
       return;
     }
     const el = $(key); if (!el) return;
+    if (NO_STORE_IDS.has(key)) return; // never restore excluded fields (credentials, calc inputs)
     if (el.type === 'file' || el.type === 'password') return;
     if (el.type === 'checkbox' || el.type === 'radio') { el.checked = !!v; return; }
     el.value = v;

@@ -166,15 +166,31 @@ function syncReturnPeriodUI() {
   if ($('retMonth')) $('retMonth').style.display = quarterly ? 'none' : '';
 }
 if ($('retPeriodType')) $('retPeriodType').addEventListener('change', syncReturnPeriodUI);
-// Default to the CURRENT period (overrides any stale saved period on load).
-(function initReturnPeriod() {
+/* Default period: the user's explicitly saved choice, otherwise the CURRENT
+   period computed from today. Applied onReady (after core.js load() restores
+   any stale saved field values) so first open never lands on a past quarter. */
+const PERIOD_KEY = 'vatReturnPeriodV1';
+function applyPeriodDefault() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(PERIOD_KEY) || 'null'); } catch (e) {}
   const n = new Date();
-  if ($('retPeriodType')) $('retPeriodType').value = 'quarterly';
-  if ($('retQuarter')) $('retQuarter').value = Math.floor(n.getMonth() / 3) + 1;
-  if ($('retMonth')) $('retMonth').value = n.getMonth() + 1;
-  if ($('retYear')) $('retYear').value = n.getFullYear();
+  const v = (saved && saved.type) ? saved : { type: 'quarterly', q: Math.floor(n.getMonth() / 3) + 1, m: n.getMonth() + 1, y: n.getFullYear() };
+  if ($('retPeriodType')) $('retPeriodType').value = v.type;
+  if ($('retQuarter')) $('retQuarter').value = v.q;
+  if ($('retMonth')) $('retMonth').value = v.m;
+  if ($('retYear')) $('retYear').value = v.y;
   syncReturnPeriodUI();
-})();
+}
+function markPeriodChoice() {
+  try {
+    localStorage.setItem(PERIOD_KEY, JSON.stringify({
+      type: $('retPeriodType')?.value, q: +($('retQuarter')?.value || 1),
+      m: +($('retMonth')?.value || 1), y: +($('retYear')?.value || new Date().getFullYear()),
+    }));
+  } catch (e) {}
+}
+onReady(applyPeriodDefault);
+['retPeriodType', 'retQuarter', 'retMonth', 'retYear'].forEach(id => { const el = $(id); if (el) el.addEventListener('change', markPeriodChoice); });
 if ($('retQuarter')) $('retQuarter').addEventListener('change', () => { const q = +$('retQuarter').value; if ($('retMonth')) $('retMonth').value = q * 3; });
 
 function dueDateText() {
@@ -252,7 +268,7 @@ if ($('retCalc')) {
     $('retPeriodType').value = 'quarterly'; $('retQuarter').value = 2; $('retYear').value = 2026;
     liveReturnVat(); $('retCalc').click();
   });
-  $('retClear').addEventListener('click', () => { document.querySelectorAll('.ret-field').forEach(i => i.value = ''); $('retOut').innerHTML = ''; liveReturnVat(); toast('تم تصفير الإقرار'); });
+  $('retClear').addEventListener('click', () => { document.querySelectorAll('.ret-field').forEach(i => i.value = ''); $('retOut').innerHTML = ''; try { localStorage.removeItem(PERIOD_KEY); } catch (e) {} applyPeriodDefault(); liveReturnVat(); toast('تم تصفير الإقرار'); });
   $('printReturnBtn').addEventListener('click', () => window.print());
 }
 
