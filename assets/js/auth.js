@@ -40,7 +40,7 @@
 
   /* ---------- fallback plans (if /api/plans unavailable) ---------- */
   const FALLBACK_PLANS = [
-    { key: 'trial', name: 'التجريبية المجانية', tagline: 'مجاني 90 يوماً من إنشاء الحساب — كل الأدوات', monthlySAR: 0, yearlySAR: 0, limits: { companies: 1, invoiceAuditsPerMonth: 100, lettersPerMonth: 50, returnsPerMonth: 20 }, features: ['كل أدوات الإقرار والتدقيق والخطابات والأدوات', 'شركة واحدة محفوظة سحابياً', 'فريق بأدوار وصلاحيات'] },
+    { key: 'trial', name: 'التجريبية المجانية', tagline: 'مجاني 30 يوماً من إنشاء الحساب — كل الأدوات', monthlySAR: 0, yearlySAR: 0, limits: { companies: 1, invoiceAuditsPerMonth: 100, lettersPerMonth: 50, returnsPerMonth: 20 }, features: ['كل أدوات الإقرار والتدقيق والخطابات والأدوات', 'شركة واحدة محفوظة سحابياً', 'فريق بأدوار وصلاحيات'] },
     { key: 'pro', name: 'الاحترافية Pro', tagline: 'للمنشآت الصغيرة والمتوسطة النشطة', monthlySAR: 99, yearlySAR: 990, limits: { companies: 3, invoiceAuditsPerMonth: 1000, lettersPerMonth: 500, returnsPerMonth: 200 }, features: ['حتى 3 شركات', 'حفظ ومزامنة سحابية كاملة', 'سجل كامل للأعمال', 'تنبيهات المواعيد والغرامات'] },
     { key: 'business', name: 'الأعمال Business', tagline: 'للشركات الكبيرة والمكاتب المحاسبية', monthlySAR: 249, yearlySAR: 2490, limits: { companies: 999, invoiceAuditsPerMonth: 99999, lettersPerMonth: 99999, returnsPerMonth: 99999 }, features: ['شركات غير محدودة', 'تقارير مجمعة وتصدير', 'فريق بأدوار وصلاحيات', 'دعم أولوية'] },
   ];
@@ -64,6 +64,7 @@
     }
     renderSavePill();
     renderGuestBanner();
+    renderTour();
   }
 
   function renderSavePill() {
@@ -75,11 +76,54 @@
 
   function renderGuestBanner() {
     const el = $('guestBanner'); if (!el) return;
-    if (currentUser) { el.hidden = true; el.innerHTML = ''; return; }
+    if (currentUser) {
+      // Trial-expiry reminder (in-site only — no mailer is configured):
+      // warn within the last 7 days, stronger within the last 2.
+      const d = +currentUser.trialDaysLeft || 0;
+      let dismissed = false;
+      try { dismissed = sessionStorage.getItem('vatTrialBannerDismissed') === '1'; } catch (e) {}
+      if (currentUser.effectivePlan === 'trial' && d >= 0 && d <= 7 && !dismissed) {
+        el.hidden = false;
+        el.innerHTML = `<span><b>${d <= 2 ? 'تنبيه أخير:' : 'تذكير:'}</b> متبقي <b class="num">${d}</b> ${d === 1 ? 'يوم' : 'أيام'} على انتهاء تجربتك المجانية — بعدها تنتقل للباقة المجانية المحدودة دون فقدان بياناتك. للاشتراك راسلنا على <a href="mailto:acc.hassan.2012@gmail.com">acc.hassan.2012@gmail.com</a> وسنرسل كود التفعيل.</span>
+          <span class="guest-actions"><a class="btn btn-sm btn-primary" href="/pricing">الباقات والاشتراك</a><button class="btn btn-sm" id="trialDismiss" type="button">لاحقاً</button></span>`;
+        const db = $('trialDismiss');
+        if (db) db.onclick = () => { try { sessionStorage.setItem('vatTrialBannerDismissed', '1'); } catch (e) {} el.hidden = true; el.innerHTML = ''; };
+        return;
+      }
+      el.hidden = true; el.innerHTML = ''; return;
+    }
     const next = currentNext();
     el.hidden = false;
     el.innerHTML = `<span><b>وضع الزائر:</b> بياناتك محفوظة على هذا الجهاز فقط — سجّل الدخول لحفظ بياناتك في حسابك والوصول إليها من أي جهاز.</span>
       <span class="guest-actions"><a class="btn btn-sm" href="${loginUrl(next)}">تسجيل الدخول</a><a class="btn btn-sm btn-primary" href="${registerUrl(next)}">إنشاء حساب مجاني</a></span>`;
+  }
+
+  /* First-login tour: 3 steps inside the workspace, skippable, shown once. */
+  function renderTour() {
+    const anchor = $('guestBanner');
+    const existing = $('tourBanner');
+    if (existing) existing.remove();
+    if (!currentUser || !anchor) return;
+    if (document.body.dataset.page !== 'app') return;
+    let done = false;
+    try { done = localStorage.getItem('vatTourDone') === '1'; } catch (e) {}
+    if (done) return;
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.id = 'tourBanner';
+    div.style.marginTop = '10px';
+    div.innerHTML = `<b>جولة سريعة للبدء — 3 خطوات:</b>
+      <ol style="margin:6px 0;padding-right:20px;line-height:1.9">
+        <li>أكمل <a href="/app/profile">ملف المنشأة</a> لمعرفة فترتك الضريبية وحدود التسجيل.</li>
+        <li>استورد كشف برنامجك المحاسبي من <a href="/app/import">صفحة الاستيراد</a> (أو أدخل أرقامك يدوياً)، وجرّب زر «بيانات تجريبية» في أي أداة قبل بياناتك الحقيقية.</li>
+        <li>راجع وعبّئ <a href="/app/return">الإقرار الضريبي</a>، ثم قدّمه عبر بوابة الهيئة في موعده.</li>
+      </ol>
+      <div class="row" style="margin-top:2px"><button class="btn btn-primary btn-sm" id="tourDone" type="button">فهمت، ابدأ</button><button class="btn btn-sm" id="tourSkip" type="button">تخطي الجولة</button></div>`;
+    anchor.after(div);
+    const close = () => { try { localStorage.setItem('vatTourDone', '1'); } catch (e) {} div.remove(); };
+    const doneBtn = $('tourDone'), skipBtn = $('tourSkip');
+    if (doneBtn) doneBtn.onclick = close;
+    if (skipBtn) skipBtn.onclick = close;
   }
 
   /* ---------- login / register page forms ---------- */
@@ -107,7 +151,7 @@
     try {
       const data = await api('/api/auth/register', { method: 'POST', body: JSON.stringify({ name: $('regName').value, email: $('regEmail').value, password: $('regPass').value, companyName: $('regCompany').value }) });
       currentUser = data.user; currentUsage = data.usage; currentCompanies = data.companies || [];
-      afterAuth('تم إنشاء حسابك — فترتك المجانية (90 يوماً) بدأت الآن');
+      afterAuth('تم إنشاء حسابك — فترتك المجانية (30 يوماً) بدأت الآن');
     } catch (e) { authError(e, 'تعذر إنشاء الحساب'); if (btn) btn.disabled = false; }
   }
   async function logout() {
@@ -146,14 +190,14 @@
   function renderPlanStatus() {
     const box = $('planStatusBox'); if (!box) return;
     if (!currentUser) {
-      box.innerHTML = `<div class="result"><b>ابدأ مجاناً 90 يوماً</b> — كل الأدوات متاحة بدون بطاقة ائتمان. أنشئ حسابك أولاً ثم اختر الباقة المناسبة عند انتهاء التجربة.
+      box.innerHTML = `<div class="result"><b>ابدأ مجاناً 30 يوماً</b> — كل الأدوات متاحة بدون بطاقة ائتمان. أنشئ حسابك أولاً ثم اختر الباقة المناسبة عند انتهاء التجربة.
         <div class="row"><a class="btn btn-primary" href="${registerUrl('')}">إنشاء حساب مجاني</a><a class="btn" href="${loginUrl('/pricing')}">لدي حساب — دخول</a></div></div>`;
       return;
     }
     const lim = currentUser.limits || {};
     box.innerHTML = `<div class="result">
       <b>${esc(currentUser.name)}</b> — باقتك الحالية: ${planBadge()}
-      <div class="help">${currentUser.effectivePlan === 'trial' ? `فترة التجربة المجانية: متبقي <b>${currentUser.trialDaysLeft} يوم</b> من أصل 90 يوماً.` : currentUser.effectivePlan === 'free' ? 'فترة التجربة انتهت — أنت على الباقة الأساسية المحدودة.' : 'اشتراكك مفعّل.'}
+      <div class="help">${currentUser.effectivePlan === 'trial' ? `فترة التجربة المجانية: متبقي <b>${currentUser.trialDaysLeft} يوم</b> من أصل ${Math.round(((currentUser.trialEndsAt || 0) - (currentUser.createdAt || 0)) / 86400000) || 30} يوماً.` : currentUser.effectivePlan === 'free' ? 'فترة التجربة انتهت — أنت على الباقة الأساسية المحدودة.' : 'اشتراكك مفعّل.'}
       · الشركات: ${lim.companies >= 999 ? 'بدون حد' : (lim.companies || 0)} · تدقيق الفواتير شهرياً: ${lim.invoiceAuditsPerMonth >= 99999 ? 'بدون حد' : (lim.invoiceAuditsPerMonth || 0)}</div>
       <div class="row"><a class="btn" href="/app/account">إدارة حسابي</a><a class="btn" href="/app/profile">ملف المنشأة</a></div>
     </div>`;
@@ -162,7 +206,7 @@
     renderPlanStatus();
     const box = $('accountBox'); if (!box) return;
     if (!currentUser) {
-      box.innerHTML = `<div class="result warn"><b>ليس لديك حساب بعد.</b><br>أنشئ حساباً مجانياً لتحصل على <b>90 يوماً مجانية</b> كاملة الأدوات: حفظ شركتك وإقراراتك وتقارير فواتيرك وخطاباتك سحابياً والوصول إليها من أي جهاز.<br>
+      box.innerHTML = `<div class="result warn"><b>ليس لديك حساب بعد.</b><br>أنشئ حساباً مجانياً لتحصل على <b>30 يوماً مجانية</b> كاملة الأدوات: حفظ شركتك وإقراراتك وتقارير فواتيرك وخطاباتك سحابياً والوصول إليها من أي جهاز.<br>
       <div class="row"><a class="btn btn-primary" href="${registerUrl('/app/account')}">إنشاء حساب مجاني</a>
       <a class="btn" href="${loginUrl('/app/account')}">لدي حساب — دخول</a></div></div>`;
       if ($('companiesList')) $('companiesList').innerHTML = '<p class="sub">سجل دخولك لإدارة شركاتك من هنا.</p>';
@@ -180,7 +224,7 @@
         <div><b style="font-size:20px">${esc(currentUser.name)}</b><br><span class="help">${esc(currentUser.email)} — عضو منذ ${new Date(currentUser.createdAt).toLocaleDateString('ar-SA')}</span></div>
         ${planBadge()}
       </div>
-      ${currentUser.effectivePlan === 'trial' ? `<div class="note">فترة التجربة المجانية: متبقي <b>${currentUser.trialDaysLeft} يوم</b> من أصل 90 يوماً. قبل انتهائها يمكنك التفعيل عبر كود أو بوابة الدفع (قريباً) — وبدون تفعيل تنتقل تلقائياً للباقة الأساسية المجانية المحدودة. <a href="/pricing">عرض الباقات والتفعيل</a></div>` : ''}
+      ${currentUser.effectivePlan === 'trial' ? `<div class="note">فترة التجربة المجانية: متبقي <b>${currentUser.trialDaysLeft} يوم</b> من أصل ${Math.round(((currentUser.trialEndsAt || 0) - (currentUser.createdAt || 0)) / 86400000) || 30} يوماً. قبل انتهائها يمكنك التفعيل عبر كود أو بوابة الدفع (قريباً) — وبدون تفعيل تنتقل تلقائياً للباقة الأساسية المجانية المحدودة. <a href="/pricing">عرض الباقات والتفعيل</a></div>` : ''}
       ${currentUser.effectivePlan === 'free' ? `<div class="result warn"><b>انتهت فترتك المجانية التجريبية.</b> أنت الآن على الباقة الأساسية المحدودة. فعّل Pro أو Business من <a href="/pricing">صفحة الباقات والاشتراك</a> لاستعادة الحدود الكاملة.</div>` : ''}
       <div class="grid3" style="margin-top:14px">
         <div><b>شركات محفوظة</b><div class="help">${currentCompanies.length} / ${lim.companies >= 999 ? 'بدون حد' : lim.companies}</div>${bar(currentCompanies.length, lim.companies)}</div>
@@ -259,7 +303,7 @@
     grid.innerHTML = show.map(pl => {
       const isCurrent = currentUser && currentUser.effectivePlan === pl.key;
       let price, yearly;
-      if (pl.key === 'trial') { price = 'مجاني 90 يوماً'; yearly = '<div class="help">بدون بطاقة ائتمان — ابدأ فوراً</div>'; }
+      if (pl.key === 'trial') { price = 'مجاني 30 يوماً'; yearly = '<div class="help">بدون بطاقة ائتمان — ابدأ فوراً</div>'; }
       else if (billingCycle === 'yearly') {
         const inc = n => (Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         price = `${inc(pl.yearlySAR * 1.15 / 12)} ريال/شهر شامل الضريبة`;
@@ -276,7 +320,7 @@
         <ul>${(pl.features || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
         <div class="help">الحدود الشهرية: شركات ${pl.limits.companies >= 999 ? 'غير محدودة' : pl.limits.companies} · تدقيق فواتير ${pl.limits.invoiceAuditsPerMonth >= 99999 ? 'غير محدود' : pl.limits.invoiceAuditsPerMonth} · خطابات ${pl.limits.lettersPerMonth >= 99999 ? 'غير محدود' : pl.limits.lettersPerMonth} · إقرارات ${pl.limits.returnsPerMonth >= 99999 ? 'غير محدود' : pl.limits.returnsPerMonth}</div>
         <div class="row">${isCurrent ? '<span class="badge b-ok">باقتك الحالية</span>' :
-          pl.key === 'trial' ? `<button class="btn btn-primary" type="button" data-plan-start="trial">ابدأ مجاناً 90 يوماً</button>` :
+          pl.key === 'trial' ? `<button class="btn btn-primary" type="button" data-plan-start="trial">ابدأ مجاناً 30 يوماً</button>` :
           `<button class="btn btn-primary" type="button" data-plan-buy="${pl.key}">الاشتراك في ${esc(pl.name)}</button>`}</div>
       </div>`;
     }).join('');
@@ -308,7 +352,7 @@
       const t = Date.now();
       if (t - guestTipShownAt > 60000) {
         guestTipShownAt = t;
-        toast2('أنشئ حساباً مجانياً لحفظ هذا وحمايته سحابياً (90 يوماً مجانية)');
+        toast2('أنشئ حساباً مجانياً لحفظ هذا وحمايته سحابياً (30 يوماً مجانية)');
       }
       return;
     }

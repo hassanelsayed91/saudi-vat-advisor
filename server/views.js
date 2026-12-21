@@ -173,7 +173,7 @@ const PUBLIC_PAGES = {
   '/pricing': {
     view: 'pricing.html', page: 'pricing', nav: 'pricing', bodyClass: 'public-page',
     title: 'الباقات والاشتراك — مستشار ضريبة القيمة المضافة — السعودية',
-    description: 'باقات مستشار ضريبة القيمة المضافة: تجربة مجانية 90 يوماً، باقة أساسية مجانية، Pro وBusiness شهرياً أو سنوياً، وتفعيل أكواد الاشتراك.',
+    description: 'باقات مستشار ضريبة القيمة المضافة: تجربة مجانية 30 يوماً، باقة أساسية مجانية، Pro وBusiness شهرياً أو سنوياً، وتفعيل أكواد الاشتراك.',
   },
   '/login': {
     view: 'login.html', page: 'login', nav: '', bodyClass: 'public-page auth-page', guestOnly: true,
@@ -183,7 +183,7 @@ const PUBLIC_PAGES = {
   '/register': {
     view: 'register.html', page: 'register', nav: '', bodyClass: 'public-page auth-page', guestOnly: true,
     title: 'إنشاء حساب مجاني — مستشار ضريبة القيمة المضافة — السعودية',
-    description: 'أنشئ حسابك المجاني واحصل على 90 يوماً كاملة الأدوات بدون بطاقة ائتمان: إقرار ضريبة القيمة المضافة، تدقيق الفواتير، الأدوات والمستندات.',
+    description: 'أنشئ حسابك المجاني واحصل على 30 يوماً كاملة الأدوات بدون بطاقة ائتمان: إقرار ضريبة القيمة المضافة، تدقيق الفواتير، الأدوات والمستندات.',
   },
   '/admin': {
     view: 'admin.html', page: 'admin', nav: '', bodyClass: 'public-page',
@@ -209,7 +209,7 @@ const PUBLIC_PAGES = {
   '/terms': {
     view: 'terms.html', page: 'terms', nav: '', bodyClass: 'public-page',
     title: 'شروط الاستخدام — مستشار ضريبة القيمة المضافة — السعودية',
-    description: 'شروط الاستخدام (آخر تحديث: ديسمبر 2026): أدوات حسابية مساعدة ليست استشارة مرخصة، والمسؤولية عن صحة البيانات على المستخدم، والتجربة المجانية 90 يوماً والاشتراك بأكواد التفعيل حالياً.',
+    description: 'شروط الاستخدام (آخر تحديث: ديسمبر 2026): أدوات حسابية مساعدة ليست استشارة مرخصة، والمسؤولية عن صحة البيانات على المستخدم، والتجربة المجانية 30 يوماً والاشتراك بأكواد التفعيل حالياً.',
   },
 };
 
@@ -285,6 +285,7 @@ function layout(opts) {
     panel: esc(opts.panel || ''),
     bodyClass: esc(opts.bodyClass || ''),
     v: esc(VERSION),
+    updated: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'][new Date().getMonth()] + ' ' + new Date().getFullYear(),
     header: opts.header || '',
     nav: opts.nav || '',
     content: opts.content || '',

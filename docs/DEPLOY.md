@@ -92,7 +92,7 @@ HOST=127.0.0.1
 TRUST_PROXY=1
 VAT_DATA_DIR=/var/lib/saudi-vat-advisor
 ADMIN_TOKEN=ضع-الرمز-العشوائي-هنا
-TRIAL_DAYS=90
+TRIAL_DAYS=30
 ```
 
 `/etc/systemd/system/saudi-vat-advisor.service`:
@@ -169,7 +169,7 @@ sudo certbot --nginx -d vat.example.sa          # HTTPS تلقائي + تجدي�
 1. `GET /api/health` → `200` و`ok: true`.
 2. الصفحات: `/` و`/pricing` و`/app/profile` تعيد `200`؛ `/app/account` بدون جلسة تحوّل `302` إلى `/login?next=%2Fapp%2Faccount`؛ `/index.html` تحوّل `301` إلى `/`.
 3. الترويسات: `curl -sI https://<domain>/ | grep -i -E 'content-security-policy|strict-transport|x-frame'`.
-4. أنشئ حساباً تجريبياً وتأكد من ظهور «التجريبية المجانية — متبقي 90 يوم».
+4. أنشئ حساباً تجريبياً وتأكد من ظهور «التجريبية المجانية — متبقي 30 يوم».
 5. أنشئ كود تفعيل وجرّبه:
    ```bash
    curl -X POST https://<domain>/api/admin/codes \

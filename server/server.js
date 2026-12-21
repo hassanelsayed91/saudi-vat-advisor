@@ -9,7 +9,7 @@
  *   PORT          listening port (default 3000; hosts usually inject it)
  *   HOST          bind address (default 0.0.0.0)
  *   VAT_DATA_DIR  persistent folder for db.json (default ./server/data)
- *   TRIAL_DAYS    free trial length in days (default 90)
+ *   TRIAL_DAYS    free trial length in days (default 30)
  *   ADMIN_TOKEN   enables /api/admin/* (codes + stats). Use a long random value.
  *   TRUST_PROXY   1 when running behind a reverse proxy (Render/Railway/Nginx)
  *   NODE_ENV      production enables Secure cookies + HSTS
@@ -38,7 +38,7 @@ const IS_PROD = NODE_ENV === 'production';
 const TRUST_PROXY = /^(1|true|yes)$/i.test(String(process.env.TRUST_PROXY || ''));
 const LOG_REQUESTS = /^(1|true|yes)$/i.test(String(process.env.LOG_REQUESTS || ''));
 const ADMIN_TOKEN = String(process.env.ADMIN_TOKEN || '');
-const TRIAL_DAYS = Math.min(365, Math.max(1, parseInt(process.env.TRIAL_DAYS || '90', 10) || 90));
+const TRIAL_DAYS = Math.min(365, Math.max(1, parseInt(process.env.TRIAL_DAYS || '30', 10) || 30));
 const SESSION_DAYS = 30;
 const MAX_SESSIONS_PER_USER = 5;
 const MAX_BODY = 256 * 1024; // 256 KB is far above any legitimate payload

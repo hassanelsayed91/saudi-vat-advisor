@@ -162,6 +162,45 @@
   const replay = $('hsReplay');
   if (replay) replay.addEventListener('click', () => { if (reduceMotion) finalState(); else run(); });
 
+  /* Next VAT due-date counter (quarterly deadlines from the site's own rules) */
+  (function dueCounter() {
+    const el = $('dueCountText');
+    if (!el) return;
+    const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    const QUARTERS = [[3, 'الربع الأول'], [6, 'الربع الثاني'], [9, 'الربع الثالث'], [12, 'الربع الرابع']];
+    function nextDue(now) {
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const cands = [];
+      for (let yy = now.getFullYear() - 1; yy <= now.getFullYear() + 1; yy++) {
+        QUARTERS.forEach(([endMonth, label]) => {
+          // deadline = last day of the month following the quarter end
+          // (new Date(y, endMonth + 1, 0): endMonth is 1-indexed, so this lands on e.g. Apr 30 for Q1, Jan 31 next year for Q4)
+          cands.push({ label, year: yy, due: new Date(yy, endMonth + 1, 0) });
+        });
+      }
+      cands.sort((a, b) => a.due - b.due);
+      return cands.find(c => c.due >= today);
+    }
+    function daysWord(d) {
+      if (d === 0) return 'اليوم هو آخر موعد لـ';
+      if (d === 1) return 'باقي يوم واحد على موعد';
+      if (d === 2) return 'باقي يومان على موعد';
+      if (d <= 10) return 'باقي ' + d + ' أيام على موعد';
+      return 'باقي ' + d + ' يومًا على موعد';
+    }
+    function render() {
+      const now = new Date();
+      const n = nextDue(now);
+      if (!n) return;
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const days = Math.round((n.due - today) / 86400000);
+      const dueStr = n.due.getDate() + ' ' + MONTHS[n.due.getMonth()] + ' ' + n.due.getFullYear();
+      el.textContent = daysWord(days) + ' إقرار ' + n.label + ' ' + n.year + ' (' + dueStr + ') — وللفترات الشهرية موعد مماثل آخر كل شهر.';
+    }
+    render();
+    setInterval(render, 60000);
+  })();
+
   if (reduceMotion) finalState();
   else run();
 })();

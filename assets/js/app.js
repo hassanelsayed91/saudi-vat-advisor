@@ -100,6 +100,11 @@ if ($('calcBtn')) {
     document.querySelector('#calcRate [data-v="15"]').click();
     $('ccPrice').value = 1150; $('ccQty').value = 1; $('ccDisc').value = 0; $('calcBtn').click();
   });
+  const calcClear = $('calcClear');
+  if (calcClear) calcClear.addEventListener('click', () => {
+    $('ccPrice').value = ''; $('ccQty').value = 1; $('ccDisc').value = 0;
+    $('calcOut').innerHTML = '<div class="result"><b>بانتظار الإدخال.</b><br><span>القاعدة: ضريبة المبلغ الشامل = المبلغ ÷ 1.15 × 15% — مثال: 1,150 ÷ 1.15 = 1,000 قبل الضريبة، والضريبة 150 ريالاً.</span></div>';
+  });
 }
 
 /* ---------- Return ---------- */

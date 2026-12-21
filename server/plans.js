@@ -1,7 +1,7 @@
 'use strict';
 /**
  * Subscription plans — Saudi VAT Advisor
- * Free first period: every new account starts on `trial` (90 days by default,
+ * Free first period: every new account starts on `trial` (30 days by default,
  * override with TRIAL_DAYS env). After trial ends the account falls back to
  * the limited `free` plan until a paid plan (pro/business) is activated
  * via payment gateway (future) or an admin activation code.
@@ -14,7 +14,7 @@ const PLANS = {
     features: ['حاسبات الضريبة والاحتساب العكسي والخصم النسبي', 'شركة واحدة', 'حفظ محلي على المتصفح', 'أدلة وغرامات ومواعيد'],
   },
   trial: {
-    key: 'trial', name: 'التجريبية المجانية', tagline: 'مجاني 90 يوماً من إنشاء الحساب — كل الأدوات',
+    key: 'trial', name: 'التجريبية المجانية', tagline: 'مجاني 30 يوماً من إنشاء الحساب — كل الأدوات',
     monthlySAR: 0, yearlySAR: 0,
     limits: { companies: 1, invoiceAuditsPerMonth: 100, lettersPerMonth: 50, returnsPerMonth: 20 },
     features: ['كل أدوات الإقرار والتدقيق والخطابات والأدوات', 'شركة واحدة محفوظة سحابياً', 'فريق بأدوار وصلاحيات', 'مزامنة بين أجهزتك'],

@@ -98,7 +98,7 @@ test('plans endpoint lists the four plans', async () => {
   const r = await client().call('/api/plans');
   assert.equal(r.status, 200);
   assert.deepEqual(r.data.plans.map(p => p.key).sort(), ['business', 'free', 'pro', 'trial']);
-  assert.equal(r.data.trialDays, 90);
+  assert.equal(r.data.trialDays, 30);
 });
 
 test('landing page (/) is served with security headers and CSP', async () => {
@@ -318,10 +318,28 @@ test('trust pages (contact/about/privacy/terms), clean titles and footer disclai
   assert.ok(authJs.includes('شامل الضريبة'), 'plan cards render VAT-inclusive prices');
   const toolsJs = await (await rawGet('/assets/js/tools.js')).text();
   assert.ok(!toolsJs.includes("setIfEmpty('genNo'"), 'no prefilled INV-1001 document number');
-  for (const needle of ['id="heroScene"', 'aria-hidden="true">', 'بيانات تجريبية للتوضيح', 'جرّب مجانًا 90 يوم', 'hero-anim.js', 'إقرارك جاهز في دقائق', 'صافي الضريبة المستحق']) {
+  for (const needle of ['id="heroScene"', 'aria-hidden="true">', 'بيانات تجريبية للتوضيح', 'جرّب مجانًا 30 يوم', 'hero-anim.js', 'إقرارك جاهز في دقائق', 'صافي الضريبة المستحق']) {
     assert.ok(home.includes(needle), 'home hero scene includes: ' + needle);
   }
-  assert.ok(home.includes('href="/register">جرّب مجانًا 90 يوم'), 'scene CTA links to register');
+  assert.ok(home.includes('href="/register">جرّب مجانًا 30 يوم'), 'scene CTA links to register');
+  for (const needle of ['id="dueCountText"', 'جهّز إقرارك الآن', 'لمن هذه الأداة؟', 'منشأة صغيرة أو متوسطة', 'مكتب محاسبة', 'هل تطلبون كلمة مرور منصة الهيئة؟', 'كم مدة التجربة المجانية؟']) {
+    assert.ok(home.includes(needle), 'home includes: ' + needle);
+  }
+  assert.ok(!home.includes('90 يوم'), 'no stale 90-day mention on home');
+  assert.ok(/آخر تحديث للموقع: \S+ \d{4}/.test(home), 'footer shows dynamic last-updated date');
+  assert.ok(pricing.includes('مقارنة الباقات') && pricing.includes('التجربة 30 يومًا'), 'pricing comparison table present');
+  const heroJs = await (await rawGet('/assets/js/hero-anim.js')).text();
+  assert.ok(heroJs.includes('dueCountText'), 'due counter logic present');
+});
+
+test('new registrations get a 30-day trial; stored expiry keeps original length for older accounts', async () => {
+  const c = client();
+  const r = await c.call('/api/auth/register', { method: 'POST', body: { name: 'مستخدم التجربة', email: 'trial30@example.com', password: 'TrialPass123' } });
+  assert.equal(r.status, 201);
+  assert.ok(r.data.user.trialDaysLeft <= 30 && r.data.user.trialDaysLeft >= 29, 'new trial is ~30 days, got ' + r.data.user.trialDaysLeft);
+  const spanDays = Math.round((r.data.user.trialEndsAt - r.data.user.createdAt) / 86400000);
+  assert.equal(spanDays, 30, 'stored trial span is exactly the new default');
+  assert.ok(!JSON.stringify(r.data).includes('90 يوم'), 'no stale 90-day wording in registration payload');
 });
 
 test('correction guide follows ZATCA guideline (May 2026, sec. 5) and home states independence honestly', async () => {
@@ -438,7 +456,7 @@ test('register → trial account, session cookie, auto company', async () => {
   assert.equal(r.data.user.email, 'owner@example.sa');
   assert.equal(r.data.user.effectivePlan, 'trial');
   assert.equal(r.data.user.planName, 'التجريبية المجانية');
-  assert.ok(r.data.user.trialDaysLeft >= 89 && r.data.user.trialDaysLeft <= 90);
+  assert.ok(r.data.user.trialDaysLeft >= 29 && r.data.user.trialDaysLeft <= 30);
   assert.equal(r.data.companies.length, 1);
   assert.equal(r.data.companies[0].myRole, 'owner');
   assert.ok(owner.cookie.startsWith('vat_session='));
