@@ -132,22 +132,22 @@
         <div style="display:flex;gap:12px;align-items:center">
           <img src="/assets/logo-192.png" alt="" width="52" height="52" style="border-radius:12px">
           <div><b style="font-family:'Amiri',serif;font-size:21px">${esc($('genSeller').value || 'اسم المنشأة/البائع')}</b><br>
-          <span class="help">رقم ضريبي: <span class="num">${esc($('genSellerVat').value || '—')}</span></span><br>
+          <span class="help">رقم ضريبي: <span class="num" dir="ltr">${esc($('genSellerVat').value || '—')}</span></span><br>
           <span class="help">الفرع: ${esc($('genBranch').value || '—')}</span></div>
         </div>
         <div style="text-align:left">
           <span class="badge ${isQuote ? 'b-info' : 'b-ok'}" style="font-size:14px;padding:6px 16px">${GEN_TYPES[type]}</span><br>
-          <span class="help">رقم: <b class="num">${esc($('genNo').value || '—')}</b></span><br>
-          <span class="help">التاريخ: <span class="num">${esc($('genDate').value || '—')}</span></span>
-          ${isQuote ? `<br><span class="help">صالح حتى: <span class="num">${esc($('genDue').value || '—')}</span></span>` : `<br><span class="help">الاستحقاق: <span class="num">${esc($('genDue').value || '—')}</span></span>`}
+          <span class="help">رقم: <b class="num" dir="ltr">${esc($('genNo').value || '—')}</b></span><br>
+          <span class="help">التاريخ: <span class="num" dir="ltr">${esc($('genDate').value || '—')}</span></span>
+          ${isQuote ? `<br><span class="help">صالح حتى: <span class="num" dir="ltr">${esc($('genDue').value || '—')}</span></span>` : `<br><span class="help">الاستحقاق: <span class="num" dir="ltr">${esc($('genDue').value || '—')}</span></span>`}
         </div>
       </div>
       <div class="note" style="margin-top:14px">
-        <b>من:</b> ${esc($('genSeller').value || '—')} (${esc($('genSellerVat').value || '—')})<br>
-        <b>إلى:</b> ${esc($('genBuyer').value || '—')} ${$('genBuyerVat').value ? '— رقم ضريبي: <span class="num">' + esc($('genBuyerVat').value) + '</span>' : ''}${$('genBuyerAddr').value ? '<br>' + esc($('genBuyerAddr').value) : ''}
+        <b>من:</b> ${esc($('genSeller').value || '—')} (<span class="num" dir="ltr">${esc($('genSellerVat').value || '—')}</span>)<br>
+        <b>إلى:</b> ${esc($('genBuyer').value || '—')} ${$('genBuyerVat').value ? '— رقم ضريبي: <span class="num" dir="ltr">' + esc($('genBuyerVat').value) + '</span>' : ''}${$('genBuyerAddr').value ? '<br>' + esc($('genBuyerAddr').value) : ''}
         ${$('genRef').value ? `<br><b>مرجع المستند الأصلي:</b> ${esc($('genRef').value)}` : ''}
       </div>
-      <table><tr><th>#</th><th>الوصف</th><th>الكمية</th><th>السعر قبل الضريبة</th><th>الضريبة</th><th>الصافي</th><th>الضريبة</th><th>الإجمالي</th></tr>${rows}</table>
+      <table style="table-layout:fixed"><colgroup><col style="width:5%"><col style="width:27%"><col style="width:9%"><col style="width:17%"><col style="width:10%"><col style="width:12%"><col style="width:10%"><col style="width:10%"></colgroup><tr><th>#</th><th>الوصف</th><th>الكمية</th><th>السعر قبل الضريبة</th><th>نسبة الضريبة</th><th>الصافي</th><th>الضريبة</th><th>الإجمالي</th></tr>${rows}</table>
       <div style="display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:14px;align-items:flex-start">
         <div style="min-width:260px">
           <table style="width:300px;margin-top:0">

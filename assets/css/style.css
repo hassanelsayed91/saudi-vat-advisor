@@ -479,4 +479,6 @@ a.feat-card:hover{transform:translateY(-2px);border-color:var(--teal);box-shadow
   #genPreview svg{width:30mm;height:auto}
 }
 #genPreview svg{width:112px;height:auto;max-width:100%}
+#genPreview .num{direction:ltr;unicode-bidi:isolate}
+#genPreview th{white-space:normal;line-height:1.45}
 
